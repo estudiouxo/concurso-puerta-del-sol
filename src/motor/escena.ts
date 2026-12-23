@@ -105,7 +105,7 @@ export const FAROLAS: [number, number][] = [
   [3, 26],
 ];
 
-export const ARBOL = {x: -0.5, z: 15, radio: 2.5, alto: 9.5};
+export const ARBOL = {x: -0.5, z: 15, radio: 2.0, alto: 7};
 
 type Luz = {p: V; color: V; dir: V; cono: number; radio: number};
 
@@ -123,16 +123,16 @@ export const LUCES: Luz[] = [
   ...[-12, 0, 12].map((x) => luz([x, 5.0, 1.7], calida, 9, [0, 0.95, -0.32], 0.2)),
   ...[-4.4, 4.4].map((x) => luz([x, 16.9, 2.4], calida, 17, [-x * 0.09, 0.82, -0.56], 0.45)),
   luz([0, 22.7, -0.9], [1, 0.52, 0.2], 7),
-  ...FAROLAS.map(([x, z]) => luz([x, 4.6, z], [1, 0.66, 0.32], 26)),
-  luz([ARBOL.x, 4.5, ARBOL.z + 2.8], [1, 0.66, 0.36], 30, [0, 0, 0], -1, 1.5),
+  ...FAROLAS.map(([x, z]) => luz([x, 4.6, z], [1, 0.55, 0.2], 17)),
+  luz([ARBOL.x, 4.5, ARBOL.z + 2.8], [1, 0.66, 0.36], 14, [0, 0, 0], -1, 1.5),
   luz([21, 5, 9], [1, 0.45, 0.3], 30),
   luz([-30, 45, 40], [0.42, 0.55, 1], 620, [0, 0, 0], -1, 3),
 ];
 
 export const CAMARA = {
   pos: [-17, 6.4, 37] as V,
-  mira: [-0.6, 6.4, 0] as V,
-  tanMedio: 0.58,
-  subida: 0.11,
+  mira: [0, 6.4, 0] as V,
+  tanMedio: 0.53,
+  subida: 0.13,
   apertura: 0.07,
 };

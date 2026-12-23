@@ -150,7 +150,7 @@ void iEsfera(vec3 ro, vec3 rd, inout Hit h) {
   float t = (0.72 - ro.z) / rd.z;
   if (t < 0.001 || t >= h.t) return;
   vec2 p = ro.xy + rd.xy * t - vec2(0.0, 19.15);
-  if (length(p) > 2.15) return;
+  if (length(p) > 2.48) return;
   h.t = t; h.n = vec3(0, 0, 1); h.mat = 9;
 }
 
@@ -242,23 +242,23 @@ vec3 arbol(vec3 ro, vec3 rd, float tMax) {
     float punto = smoothstep(0.2, 0.08, length(dentro));
     float tono = hash(celda + 4.0);
     vec3 col = tono < 0.7 ? vec3(1.0, 0.62, 0.22) : tono < 0.9 ? vec3(1.0, 0.9, 0.72) : vec3(1.0, 0.2, 0.08);
-    suma += col * punto * 3.6 + vec3(0.006, 0.016, 0.008) * (1.0 - punto);
+    suma += col * punto * 1.7 + vec3(0.006, 0.016, 0.008) * (1.0 - punto);
   }
   float te = dot(vec3(${f(ARBOL.x)}, cima + 0.2, ${f(ARBOL.z)}) - ro, rd);
   if (te > 0.0 && te < tMax) {
     float dist = length(ro + rd * te - vec3(${f(ARBOL.x)}, cima + 0.2, ${f(ARBOL.z)}));
-    suma += vec3(1.0, 0.72, 0.3) * (smoothstep(0.3, 0.0, dist) * 5.0);
+    suma += vec3(1.0, 0.72, 0.3) * (smoothstep(0.3, 0.0, dist) * 2.5);
   }
   return suma;
 }
 
 vec3 cielo(vec3 rd) {
   float y = max(rd.y, 0.0);
-  vec3 c = mix(vec3(0.085, 0.048, 0.036), vec3(0.014, 0.022, 0.052), smoothstep(0.0, 0.22, y));
-  c = mix(c, vec3(0.003, 0.006, 0.02), smoothstep(0.2, 0.75, y));
+  vec3 c = mix(vec3(0.05, 0.036, 0.034), vec3(0.006, 0.016, 0.05), smoothstep(0.0, 0.2, y));
+  c = mix(c, vec3(0.001, 0.004, 0.018), smoothstep(0.2, 0.75, y));
   vec2 p = rd.xz / (y + 0.16);
   float nube = smoothstep(0.45, 0.82, fbm(p * 1.7 + vec2(3.0, 8.0)));
-  c = mix(c, mix(vec3(0.07, 0.045, 0.04), vec3(0.018, 0.02, 0.034), smoothstep(0.1, 0.6, y)), nube * 0.85);
+  c = mix(c, mix(vec3(0.04, 0.032, 0.036), vec3(0.008, 0.015, 0.036), smoothstep(0.1, 0.5, y)), nube * 0.85);
   vec2 e = vec2(atan(rd.x, -rd.z), rd.y) * 160.0;
   float estrella = step(0.996, hash(floor(e))) * smoothstep(0.2, 0.0, length(fract(e) - 0.5)) * hash(floor(e) + 2.0);
   return c + estrella * (1.0 - nube) * smoothstep(0.15, 0.4, y) * 0.35;
@@ -408,19 +408,19 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
   } else if (h.mat == 9) {
     vec2 u = p.xy - vec2(0.0, 19.15);
     float r = length(u);
-    if (r < 1.62) {
-      vec2 uv = u / 1.62 * 0.485 + 0.5;
+    if (r < 1.95) {
+      vec2 uv = u / 1.95 * 0.485 + 0.5;
       vec3 t = pow(textureLod(uEsfera, vec2(uv.x, uv.y), 0.0).rgb, vec3(2.2));
       float a = atan(u.x, u.y);
-      float larga = step(abs(u.x), 0.045 * (1.0 - u.y / 1.55)) * step(-0.25, u.y) * step(u.y, 1.38);
-      float corta = step(abs(u.x), 0.085 * (1.0 - u.y / 1.4)) * step(-0.2, u.y) * step(u.y, 0.92);
-      float eje = step(r, 0.11);
+      float larga = step(abs(u.x), 0.055 * (1.0 - u.y / 1.85)) * step(-0.3, u.y) * step(u.y, 1.66);
+      float corta = step(abs(u.x), 0.1 * (1.0 - u.y / 1.7)) * step(-0.24, u.y) * step(u.y, 1.1);
+      float eje = step(r, 0.13);
       t *= 1.0 - max(larga, corta);
       s.color = vec3(0.02);
       s.emision = mix(t * t * 0.95, vec3(0.2, 0.12, 0.03), eje) * (0.92 + 0.16 * fbm(u * 3.0 + a));
       s.espejo = 0.04;
     } else {
-      float anillo = (r - 1.62) / 0.53;
+      float anillo = (r - 1.95) / 0.53;
       bool dorado = anillo < 0.3;
       s.color = dorado ? vec3(0.8, 0.52, 0.16) : silleria(q, piedra * 1.1);
       s.metal = dorado ? 1.0 : 0.0; s.rugosidad = dorado ? 0.3 : 0.8; s.espejo = dorado ? 0.2 : 0.0;
@@ -435,7 +435,7 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
     s.rugosidad = 0.85;
   } else if (h.mat == 11) {
     s.color = h.id < 0.5 ? vec3(0.32, 0.16, 0.09) : vec3(0.05, 0.03, 0.02);
-    if (h.id > 0.82) s.color = vec3(0.45, 0.02, 0.015);
+    if (h.id > 0.88) s.color = vec3(0.14, 0.028, 0.022);
   } else if (h.mat == 12) {
     vec2 g = p.xz;
     float fila = floor(g.y / 0.6);
@@ -448,7 +448,7 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
     s.espejo = mix(0.22, 0.85, charco) * mix(0.5, 1.0, j);
     s.n = normalize(vec3((fbm(g * 5.0) - 0.47) * 0.06 * (1.0 - charco), 1.0, (fbm(g * 5.0 + 30.0) - 0.47) * 0.06 * (1.0 - charco)));
   } else if (h.mat == 13) {
-    s.emision = vec3(1.0, 0.72, 0.38) * 6.0;
+    s.emision = vec3(1.0, 0.56, 0.2) * 3.2;
   }
   return s;
 }
@@ -497,12 +497,12 @@ vec3 sombrea(Superficie s, vec3 rd, float instante) {
 vec3 bruma(vec3 ro, vec3 rd, float tMax) {
   vec3 suma = vec3(0);
   for (int i = 0; i < NL - 1; i++) {
+    if (LK[i] >= 0.0) continue;
     vec3 o = ro - LP[i];
     float b = dot(o, rd);
     float h = sqrt(max(dot(o, o) - b * b, 0.02));
     float v = (atan((tMax + b) / h) - atan(b / h)) / h;
-    float cono = LK[i] < 0.0 ? 1.0 : smoothstep(LK[i] - 0.1, 1.0, dot(normalize(ro + rd * clamp(-b, 0.0, tMax) - LP[i]), LD[i]));
-    suma += LC[i] * v * cono;
+    suma += LC[i] * v;
   }
   return suma * 0.00042;
 }
@@ -539,7 +539,7 @@ void main() {
   }
   float tMax = h.mat == 0 ? 120.0 : h.t;
   col += arbol(ro, rd, tMax) + bruma(ro, rd, tMax);
-  col = mix(col, vec3(0.05, 0.033, 0.028), 1.0 - exp(-max(tMax - 25.0, 0.0) * 0.0022));
+  col = mix(col, vec3(0.02, 0.022, 0.035), 1.0 - exp(-max(tMax - 25.0, 0.0) * 0.0022));
   salida = vec4(min(col, vec3(9.0)), 1.0);
 }
 `;
