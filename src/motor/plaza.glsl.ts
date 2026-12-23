@@ -503,10 +503,10 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
   } else if (h.mat == 16) {
     float caida = 8.35 - p.y;
     s.n = normalize(vec3(sin(p.x * 14.0 + p.y * 2.0) * 0.6, 0.15, 1.0));
-    if (p.x > 0.0) s.color = caida > 0.45 && caida < 1.3 ? vec3(0.75, 0.46, 0.015) : vec3(0.36, 0.012, 0.01);
+    if (p.x > 0.0) s.color = caida > 0.45 && caida < 1.3 ? vec3(0.26, 0.15, 0.02) : vec3(0.1, 0.008, 0.008);
     else {
       vec2 estrella = fract(vec2(p.x, p.y) * vec2(3.4, 2.6)) - 0.5;
-      s.color = mix(vec3(0.33, 0.012, 0.02), vec3(0.7), step(length(estrella), 0.11) * step(abs(caida - 0.8), 0.35));
+      s.color = mix(vec3(0.085, 0.007, 0.012), vec3(0.22), step(length(estrella), 0.11) * step(abs(caida - 0.8), 0.35));
     }
     s.rugosidad = 0.6;
   } else if (h.mat == 17 || h.mat == 18 || h.mat == 19) {
@@ -569,6 +569,8 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
   }
   if ((h.mat == ${MAT.muro} || h.mat == ${MAT.zocalo} || h.mat == ${MAT.piedra} || h.mat == 8) && s.espejo == 0.0) {
     s.color *= mugre(p);
+    // El cuerpo del edificio queda un escalón por debajo de la torre para que mande el reloj.
+    s.color *= mix(0.64, 1.0, smoothstep(14.4, 16.2, p.y));
     s.n = relieve(q, s.n, h.mat == ${MAT.muro} ? 0.004 : 0.007, h.mat == ${MAT.muro} ? 9.0 : 6.0);
   }
   return s;
