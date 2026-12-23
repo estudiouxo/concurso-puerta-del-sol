@@ -9,3 +9,4 @@
 - Primera imagen fija, el reloj a medianoche, construida con código. Correcciones tras mirarla: arco del frontón, corte de luz en la esfera, templete poco visible y rótulo encima del reloj.
 - Auditoría en el cuaderno de color y composición: esfera demasiado grande, cielo más claro abajo, fuegos que competían con el reloj y tercio inferior con demasiados detalles. Corregido; segunda pasada: apto.
 - El autor pide imagen real, no dibujo, calculada solo con código. Se sustituye el estilo por un sombreador propio de trazado de rayos. Primera prueba de la plaza: sobreexpuesta y con grano; ajustada y dibujada a 1080×1920.
+- Auditoría de la plaza realista: el árbol competía con el reloj, reloj pequeño y descentrado, farolas y gorros distraían, cielo violáceo. Corregido; segunda pasada: apto como plano general. Unos 90 s por imagen a 1080×1920 en este equipo.
