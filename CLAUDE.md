@@ -14,7 +14,7 @@ Entrega: viernes 25 de diciembre de 2026 a las 19:00 de España. Hay que subir e
 - La imagen debe parecer filmada y la calcula el código del proyecto: nada de Blender ni de otros programas de modelado o de vídeo.
 - Todo movimiento es función pura del frame. Nada de `Math.random()` sin semilla, `Date.now()`, temporizadores ni animaciones CSS.
 - Los colores, medidas y tipografías salen de `src/theme.ts`; los tiempos, de `src/guion.ts`.
-- La cámara no se para nunca y no vuelve atrás.
+- La cámara no se para nunca. Solo retrocede una vez, al final, para descubrir la celebración.
 - Nada importante en el 8 % de arriba, el 22 % de abajo ni el 15 % de la derecha.
 - El sonido de cada golpe va un frame después de su imagen.
 - Cada escena se aprueba como imagen fija antes de animarla.

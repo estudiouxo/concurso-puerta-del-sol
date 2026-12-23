@@ -18,7 +18,9 @@ const CLAVES: [number, Vista][] = [
   [frameDeCampanada(10), vista(-12.5, 4.6, 29, 0.55, 0.17)],
   [frameDeCampanada(11), vista(-8, 9.5, 24, 0.44, 0.36)],
   [frameDeCampanada(12), vista(-6, 13, 23, 0.37, 0.27)],
-  [DURACION - 1, vista(-5, 13.5, 20, 0.37, 0.29)],
+  [frameDeCampanada(12) + 42, vista(-5.6, 13.2, 21.5, 0.37, 0.28)],
+  // El único retroceso de la pieza: descubre la plaza celebrando.
+  [DURACION - 1, vista(-15.5, 6.8, 36, 0.55, 0.17)],
 ];
 
 export const camaraPlaza = (frame: number): Vista => {
@@ -50,7 +52,10 @@ export const ambiente = (frame: number) => {
     fuegos: tras >= 0 ? tras / 30 : -1,
     exposicion:
       // En los primeros planos la piedra iluminada llena el cuadro: se cierra el diafragma.
-      interpolate(frame, [frameDeCampanada(10), MEDIANOCHE], [1, 0.74], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) *
+      interpolate(frame, [frameDeCampanada(10), MEDIANOCHE, MEDIANOCHE + 42, DURACION - 30], [1, 0.74, 0.74, 0.98], {
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      }) *
       (tras >= 0 ? 1 + 1.5 * Math.exp(-tras / 5) : 1),
     confeti: interpolate(tras, [0, 20], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.quad)}),
   };

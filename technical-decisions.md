@@ -14,6 +14,14 @@ El equipo es un Mac Intel de dos núcleos con gráfica integrada: como el render
 
 Profundidad de campo y movimiento salen de las propias muestras: cada una usa un punto distinto de la lente y del instante.
 
+## Dos sombreadores y un corte
+
+Del espacio a los tejados se usa un sombreador ligero: la esfera terrestre con la foto nocturna y, al bajar, las calles reales rasterizadas en un canvas, con los edificios levantados a partir de su altura. La plaza usa otro mucho más caro, con cada luz y cada persona. El paso entre los dos se hace a máxima velocidad bajo un golpe de luz.
+
+## Sonido
+
+Campanas por suma de parciales, viento y gentío con ruido filtrado, y fuegos sincronizados con los de la imagen. No se usa ninguna grabación.
+
 ## Render
 
 Chrome instalado, secuencia PNG y codificación con el `ffmpeg` del sistema. El Chrome y el `ffmpeg` que trae Remotion no funcionan bien en macOS 13.

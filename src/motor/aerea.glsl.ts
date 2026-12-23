@@ -63,15 +63,17 @@ vec3 mundo(vec3 n, float huella) {
   if (dentro > 0.0) c = mix(c, textureLod(uEuropa, ue, max(0.0, log2(huella / 3000.0))).rgb, dentro);
   c = pow(c, vec3(2.2));
   float brillo = max(c.r - c.b * 0.55, 0.0);
-  vec3 suelo = vec3(c.b * 0.12, c.b * 0.2, c.b * 0.5) + vec3(0.0015, 0.0025, 0.007);
+  vec3 suelo = vec3(c.b * 0.12, c.b * 0.2, c.b * 0.5) * mix(0.1, 1.0, smoothstep(0.08, 1.4, huella / 1000.0)) + vec3(0.0015, 0.0025, 0.007);
   // Por debajo de la resolución de la foto, el brillo se rompe en puntos para que no parezca una mancha.
   float km = huella / 1000.0;
   float fino = smoothstep(3.0, 0.3, km);
   vec2 q = g * 190.0;
-  float grumos = pow(ruido(q) * ruido(q * 3.1 + 7.0) * 2.6, 2.5) + 0.35 * pow(ruido(q * 9.0) * 1.6, 5.0);
-  float luces = brillo * mix(1.0, grumos * 1.7, fino);
+  // Carreteras y pueblos: de cerca la luz de una ciudad son hilos y puntos, no una mancha.
+  float hilos = smoothstep(0.022, 0.0, abs(fbm(g * 22.0) - 0.5)) + 0.7 * smoothstep(0.03, 0.0, abs(fbm(g * 55.0 + 9.0) - 0.5));
+  float puntos = pow(ruido(q * 2.3) * ruido(q * 0.7 + 3.0) * 2.4, 4.0);
+  float luces = brillo * mix(1.0, 0.12 + 1.9 * hilos + 1.6 * puntos, fino);
   float nubes = smoothstep(0.52, 0.8, fbm(g * 0.13 + 3.0)) * smoothstep(1.0, 8.0, km);
-  return suelo * (1.0 - nubes * 0.4) + mix(SODIO, CALIDA, smoothstep(0.02, 0.4, brillo)) * luces * mix(1.1, 7.0, smoothstep(0.1, 2.5, km)) * (1.0 - nubes * 0.75)
+  return suelo * (1.0 - nubes * 0.4) + mix(SODIO, CALIDA, smoothstep(0.1, 0.8, brillo)) * luces * mix(1.1, 7.0, smoothstep(0.1, 2.5, km)) * (1.0 - nubes * 0.75)
     + vec3(0.006, 0.009, 0.018) * nubes;
 }
 
@@ -90,13 +92,13 @@ float trama(vec2 p, float huella) {
 vec3 ciudad(vec2 p, float huella) {
   vec2 ur = p / (2.0 * MR) + 0.5;
   float borde = smoothstep(0.5, 0.36, max(abs(ur.x - 0.5), abs(ur.y - 0.5)));
-  vec4 reg = textureLod(uRegion, ur, max(0.0, log2(huella / 6.8)));
+  vec4 reg = textureLod(uRegion, ur, clamp(log2(huella / 6.8), 0.0, 3.4));
   float densidad = textureLod(uRegion, ur, 6.0).r;
   densidad = clamp(densidad * 3.2, 0.0, 1.0) * smoothstep(12500.0, 2500.0, length(p * vec2(1.0, 0.85))) + 0.75 * smoothstep(5200.0, 1200.0, length(p));
   densidad *= 0.45 + 1.1 * fbm(p / 900.0);
   vec3 c = vec3(0.004, 0.005, 0.01) + vec3(0.07, 0.036, 0.016) * densidad;
   c += SODIO * trama(p, huella) * densidad * 1.5;
-  c += mix(SODIO, CALIDA, 0.4) * reg.r * 1.5 * borde;
+  c += mix(SODIO, CALIDA, 0.4) * reg.r * (1.5 + 2.5 * smoothstep(20.0, 150.0, huella)) * borde;
   float punto = pow(hash(floor(p / max(18.0, huella))), 24.0);
   c += CALIDA * punto * densidad * 7.0;
   return c;
@@ -230,7 +232,7 @@ void main() {
       vec3 n = (p + vec3(0.0, R, 0.0)) / R;
       float huella = t * angulo / max(dot(-rd, n), 0.15);
       col = mundo(n, huella);
-      float cerca = smoothstep(260000.0, 60000.0, d);
+      float cerca = smoothstep(600000.0, 110000.0, d);
       if (cerca > 0.0 && length(p.xz) < 70000.0) col = mix(col, ciudad(p.xz, huella) + col * 0.1, cerca * smoothstep(65000.0, 18000.0, length(p.xz)));
       float canto = pow(1.0 - max(dot(-rd, n), 0.0), 3.0);
       col += vec3(0.08, 0.2, 0.55) * canto * 0.9 * smoothstep(500000.0, 4000000.0, cam.y);

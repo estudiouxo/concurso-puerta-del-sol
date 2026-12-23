@@ -15,3 +15,4 @@
 - El autor pide la máxima calidad: banderas de tela, gente variada y en movimiento, calle y fachada sucias. Duración ampliada a 25 s.
 - Parte aérea con el mapa nocturno de la NASA y Madrid levantada desde OpenStreetMap. Fallos corregidos tras mirarla: anillo quemado sobre Madrid, edificios redondeados y vacío detrás de la Casa de Correos.
 - Recorrido por la plaza, primer plano del reloj, fuegos, confeti y «Feliz 2027».
+- Vista previa completa revisada: grano azulado al llegar a Madrid, manchas sin estructura a 100 km, destello del corte demasiado fuerte y final sin celebración. Corregido: carreteras y puntos en el mapa, destello atenuado y un retroceso final que descubre la plaza.

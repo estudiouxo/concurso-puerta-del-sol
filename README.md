@@ -6,15 +6,38 @@ Vídeo vertical de 25 s animado por código para el concurso Motion Claude Code:
 
 ## Instalación
 
+Hacen falta Node 24, Python 3, `ffmpeg` y Google Chrome con aceleración gráfica.
+
 ```bash
 npm install
 ```
 
+`remotion.config.ts` apunta al Chrome de un Mac; en otro sistema hay que cambiar esa ruta o quitar la línea.
+
 ## Vista previa
 
+Baja resolución, para revisar ritmo y montaje:
+
 ```bash
-npm run studio
+npm run previa
 ```
+
+## Render final
+
+1080×1920, 750 fotogramas. Deja el vídeo en `out/las-doce-campanadas.mp4`.
+
+```bash
+npm run render
+```
+
+## Cómo está hecho
+
+- `src/motor/aerea.glsl.ts`: la Tierra, con el mapa nocturno de la NASA, y Madrid levantada desde OpenStreetMap.
+- `src/motor/plaza.glsl.ts`: la plaza, el reloj, la gente, las banderas y los fuegos.
+- `src/motor/camara.ts` y `src/motor/viaje.ts`: el recorrido de la cámara, atado a las campanadas.
+- `scripts/audio.py`: toda la banda sonora, sintetizada.
+
+La imagen la calcula el código de este repositorio; no intervienen generadores de vídeo ni programas de modelado.
 
 ## Documentos
 
