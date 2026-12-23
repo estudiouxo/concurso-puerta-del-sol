@@ -23,8 +23,9 @@ const preparar = (gl: WebGL2RenderingContext) => {
 
   // fija: la imagen aprobada, sin movimiento de cámara y con el reloj en las doce.
   return (frame: number, segundos: number, muestras: number, fija: boolean) => {
-    const vista = fija ? CAMARA : camaraPlaza(frame - OBTURADOR / 2);
-    const despues = fija ? CAMARA : camaraPlaza(frame + OBTURADOR / 2);
+    const quieta = {...CAMARA, picado: 0};
+    const vista = fija ? quieta : camaraPlaza(frame - OBTURADOR / 2);
+    const despues = fija ? quieta : camaraPlaza(frame + OBTURADOR / 2);
     const {minutos, fiesta, fuegos, exposicion, cierre} = fija ? {minutos: 0, fiesta: 0, fuegos: -1, exposicion: 1, cierre: 0} : ambiente(frame);
     const [px, py, pz] = vista.pos;
     const [mx, , mz] = vista.mira;
@@ -41,9 +42,10 @@ const preparar = (gl: WebGL2RenderingContext) => {
     gl.uniform1f(u('uCierre'), cierre);
     gl.uniform3f(u('uPos'), px, py, pz);
     gl.uniform3f(u('uPos2'), ...despues.pos);
+    const [c, s] = [Math.cos(vista.picado), Math.sin(vista.picado)];
     gl.uniform3f(u('uDer'), -frente[2], 0, frente[0]);
-    gl.uniform3f(u('uArr'), 0, 1, 0);
-    gl.uniform3f(u('uFrente'), ...frente);
+    gl.uniform3f(u('uArr'), -s * frente[0], c, -s * frente[2]);
+    gl.uniform3f(u('uFrente'), c * frente[0], s, c * frente[2]);
     gl.uniform1f(u('uTan'), vista.tanMedio);
     gl.uniform1f(u('uSubida'), vista.subida);
     gl.uniform1f(u('uFoco'), lejos);

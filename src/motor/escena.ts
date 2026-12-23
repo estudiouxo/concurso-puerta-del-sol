@@ -7,6 +7,7 @@ export const MAT = {
   oro: 5,
   teja: 6,
   lateral: 7,
+  calle: 23,
 } as const;
 
 type V = [number, number, number];
@@ -113,6 +114,31 @@ for (const [z0, z1] of [[-30, -16], [-62, -44], [-104, -80]]) {
   GRUPOS.push({cajas: manzanas(z0, z1), cilindros: [], elipsoides: []});
 }
 
+// Calle de la Montera: baja desde la Gran Vía y desemboca frente al reloj.
+export const CALLE = {x: 4, mitad: 6.5, z0: 48, lote: 14, lotes: 21};
+export const ALTOS = Array.from({length: CALLE.lotes * 2}, (_, i) => 16 + ((i * 5 + (i % 3) * 7) % 8));
+const izquierda = CALLE.x - CALLE.mitad;
+const derecha = CALLE.x + CALLE.mitad;
+
+// Manzanas que cierran la plaza por el norte y rodean la calle al verla desde arriba.
+GRUPOS.push({
+  cajas: [
+    caja(-58, izquierda - 13, 0, 18, 48, 62, MAT.calle),
+    caja(derecha + 13, 62, 0, 19, 48, 62, MAT.calle),
+  ],
+  cilindros: [],
+  elipsoides: [],
+});
+// Bandas de manzanas [desde x, hasta x] que rodean la calle vista desde arriba.
+export const BANDAS: [number, number][] = [
+  [-230, -196], [-184, -150], [-138, -110], [-98, -72], [-60, -32], [38, 64], [76, 102], [114, 148], [160, 205],
+];
+
+export const FAROLILLOS: [number, number][] = Array.from({length: CALLE.lotes}, (_, l) => [
+  l % 2 ? derecha - 0.55 : izquierda + 0.55,
+  CALLE.z0 + l * CALLE.lote + CALLE.lote / 2,
+]);
+
 export const FAROLAS: [number, number][] = [
   [-7, 7],
   [7.5, 6],
@@ -141,6 +167,11 @@ export const LUCES: Luz[] = [
   ...FAROLAS.map(([x, z]) => luz([x, 4.6, z], [1, 0.55, 0.2], 17)),
   luz([ARBOL.x, 4.5, ARBOL.z + 2.8], [1, 0.66, 0.36], 14, [0, 0, 0], -1, 1.5),
   luz([21, 5, 9], [1, 0.45, 0.3], 30),
+  ...FAROLILLOS.filter((_, i) => i < 10).map(([x, z]) => luz([x, 4.9, z], [1, 0.64, 0.32], 30)),
+  ...[72, 100, 130, 165].map((z) => luz([CALLE.x, 6.5, z], [1, 0.72, 0.46], 34, [0, 0, 0], -1, 3)),
+  luz([CALLE.x, 10.5, 66], [0.35, 0.5, 1], 26, [0, 0, 0], -1, 2),
+  luz([CALLE.x, 10.5, 104], [1, 0.45, 0.65], 26, [0, 0, 0], -1, 2),
+  luz([CALLE.x, 10.5, 150], [0.8, 0.85, 1], 30, [0, 0, 0], -1, 2),
   luz([-30, 45, 40], [0.42, 0.55, 1], 620, [0, 0, 0], -1, 3),
   // Farolas fuera de cuadro que sacan a la gente de la sombra.
   luz([-19, 8, 24], [1, 0.68, 0.4], 75, [0, 0, 0], -1, 1),

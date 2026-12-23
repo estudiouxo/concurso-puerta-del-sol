@@ -1,11 +1,11 @@
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Confeti} from './escenas/Confeti';
 import {Uvas} from './escenas/Rotulos';
-import {campanadasSonadas, frameDeCampanada} from './guion';
+import {campanadasSonadas, CORTE, frameDeCampanada} from './guion';
 import {Aerea} from './motor/Aerea';
 import {ambiente} from './motor/camara';
 import {Plaza} from './motor/Plaza';
-import {camaraAerea, CORTE_A_LA_PLAZA} from './motor/viaje';
+import {camaraAerea} from './motor/viaje';
 import {color, fuente, lienzo} from './theme';
 
 const ESCALAS: [number, string][] = [
@@ -13,8 +13,8 @@ const ESCALAS: [number, string][] = [
 ];
 
 const escalaEn = (frame: number) => {
-  if (frame < CORTE_A_LA_PLAZA) return ESCALAS.find(([minimo]) => camaraAerea(frame)[0] >= minimo)![1];
-  if (frame < frameDeCampanada(9)) return '100 m';
+  if (frame < CORTE) return ESCALAS.find(([minimo]) => camaraAerea(frame)[0] >= minimo)![1];
+  if (frame < 500) return '100 m';
   return frame < frameDeCampanada(12) - 22 ? '10 m' : '1 m';
 };
 
@@ -24,7 +24,7 @@ export const Pieza = ({escala = 1, muestras = 48}: {escala?: number; muestras?: 
   const medianoche = frameDeCampanada(12);
   const {confeti} = ambiente(frame);
   // Un golpe de luz tapa el paso del mapa a la plaza, a toda velocidad en ambos lados.
-  const corte = interpolate(frame, [CORTE_A_LA_PLAZA - 4, CORTE_A_LA_PLAZA, CORTE_A_LA_PLAZA + 7], [0, 0.42, 0], {
+  const corte = interpolate(frame, [CORTE - 4, CORTE, CORTE + 7], [0, 0.42, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
@@ -32,7 +32,7 @@ export const Pieza = ({escala = 1, muestras = 48}: {escala?: number; muestras?: 
 
   return (
     <AbsoluteFill style={{backgroundColor: color.noche}}>
-      {frame < CORTE_A_LA_PLAZA ? (
+      {frame < CORTE ? (
         <Aerea escala={escala} muestras={Math.max(4, Math.round(muestras / 2))} />
       ) : (
         <Plaza escala={escala} muestras={muestras} />

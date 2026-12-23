@@ -1,35 +1,46 @@
-import {interpolate, Easing} from 'remotion';
-import {campanadasSonadas, DURACION, frameDeCampanada} from '../guion';
+import {Easing, interpolate} from 'remotion';
+import {campanadasSonadas, CORTE, DURACION, frameDeCampanada} from '../guion';
 import {curva} from './curva';
-import {CAMARA} from './escena';
-import {CORTE_A_LA_PLAZA} from './viaje';
+import {CALLE} from './escena';
 
 const MEDIANOCHE_EN = frameDeCampanada(12);
 
-export type Vista = {pos: [number, number, number]; mira: [number, number, number]; tanMedio: number; subida: number; apertura: number};
+export type Vista = {
+  pos: [number, number, number];
+  mira: [number, number, number];
+  tanMedio: number;
+  subida: number;
+  apertura: number;
+  picado: number;
+};
 
-// frame, x, y, z de la cámara, apertura del objetivo, subida del encuadre
+// frame, x, y, z, apertura del objetivo, subida del encuadre, picado en radianes, diafragma
 const CLAVES = [
-  [CORTE_A_LA_PLAZA, -34, 40, 72, 0.5, -0.4],
-  [482, -17, 6.4, 37, 0.53, 0.13],
-  [525, -12.5, 7.6, 29, 0.5, 0.25],
-  [562, -8, 9.8, 24.5, 0.44, 0.33],
-  [MEDIANOCHE_EN, -6, 13, 23, 0.37, 0.27],
-  [MEDIANOCHE_EN + 30, -5.6, 13.2, 21.5, 0.37, 0.28],
+  [CORTE, CALLE.x, 122, 340, 0.56, 0, -0.64, 0.01],
+  [403, CALLE.x, 14, 200, 0.56, 0.05, -0.06, 0.03],
+  [452, CALLE.x, 5.8, 118, 0.56, 0.1, 0, 0.03],
+  [500, 3.2, 6.2, 56, 0.55, 0.13, 0, 0.05],
+  [536, -6, 7.8, 35, 0.51, 0.2, 0, 0.08],
+  [568, -8, 10, 24.5, 0.44, 0.32, 0, 0.1],
+  [MEDIANOCHE_EN, -6, 13, 23, 0.37, 0.27, 0, 0.1],
+  [MEDIANOCHE_EN + 30, -5.6, 13.2, 21.5, 0.37, 0.28, 0, 0.1],
   // El único retroceso de la pieza: descubre la plaza celebrando y deja tiempo para mirarla.
-  [DURACION - 50, -14.5, 6.8, 34, 0.55, 0.17],
-  [DURACION - 1, -15.5, 6.6, 36, 0.56, 0.17],
+  [DURACION - 50, -14.5, 6.8, 34, 0.55, 0.17, 0, 0.1],
+  [DURACION - 1, -15.5, 6.6, 36, 0.56, 0.17, 0, 0.1],
 ];
 
-// Arranca a toda velocidad, como venía del cielo, y desde ahí no vuelve a frenar en seco.
-const [x, y, z, tanMedio, subida] = [1, 2, 3, 4, 5].map((i) => curva(CLAVES.map((c) => c[0]), CLAVES.map((c) => c[i]), 2.4));
+// Entra a la calle a toda velocidad, como venía del cielo, y desde ahí no vuelve a frenar en seco.
+const [x, y, z, tanMedio, subida, picado, apertura] = [1, 2, 3, 4, 5, 6, 7].map((i) =>
+  curva(CLAVES.map((c) => c[0]), CLAVES.map((c) => c[i]), 1.7),
+);
 
 export const camaraPlaza = (frame: number): Vista => ({
   pos: [x(frame), y(frame), z(frame)],
   mira: [0, y(frame), 0],
   tanMedio: tanMedio(frame),
   subida: subida(frame),
-  apertura: CAMARA.apertura,
+  apertura: apertura(frame),
+  picado: picado(frame),
 });
 
 const MEDIANOCHE = MEDIANOCHE_EN;

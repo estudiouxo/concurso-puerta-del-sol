@@ -16,7 +16,7 @@ Profundidad de campo y movimiento salen de las propias muestras: cada una usa un
 
 ## Dos sombreadores y un corte
 
-Del espacio a los tejados se usa un sombreador ligero: la esfera terrestre con la foto nocturna y, al bajar, las calles reales rasterizadas en un canvas, con los edificios levantados a partir de su altura. La plaza usa otro mucho más caro, con cada luz y cada persona. El paso entre los dos se hace a máxima velocidad bajo un golpe de luz.
+Del espacio a las calles vistas desde arriba se usa un sombreador ligero: la esfera terrestre con la foto nocturna y, al bajar, las calles reales rasterizadas en un canvas, con los edificios levantados a partir de su altura. La plaza usa otro mucho más caro, con cada luz y cada persona. El paso entre los dos se hace a máxima velocidad bajo un golpe de luz.
 
 ## Sonido
 

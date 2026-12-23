@@ -10,24 +10,20 @@ La referencia termina mirando al suelo, en la placa del kilómetro cero. Esta pi
 
 Duración: 25 s (750 frames). Las bases no fijan ninguna.
 
-| Frames | Segundos | Golpe | Qué se ve |
-|---|---|---|---|
-| 0–104 | 0,0–3,5 | Cuartos | La Tierra de noche, girando despacio |
-| 105 | 3,5 | 1 | Planeta |
-| 150 | 5,0 | 2 | Europa |
-| 195 | 6,5 | 3 | Península |
-| 240 | 8,0 | 4 | Madrid encendido |
-| 285 | 9,5 | 5 | Red de calles |
-| 330 | 11,0 | 6 | Barrios en tres dimensiones |
-| 375 | 12,5 | 7 | Tejados |
-| 420 | 14,0 | 8 | Golpe de luz y llegada a la plaza desde arriba |
-| 465 | 15,5 | 9 | La plaza y la gente |
-| 510 | 17,0 | 10 | Las banderas, más cerca |
-| 555 | 18,5 | 11 | La torre |
-| 600 | 20,0 | 12 | Las agujas en las doce: fuegos y confeti |
-| 614–749 | 20,5–25,0 | | «Feliz 2027» |
+| Frames | Segundos | Qué se ve |
+|---|---|---|
+| 0–104 | 0,0–3,5 | La Tierra de noche, mientras suenan los cuartos |
+| 105–239 | 3,5–8,0 | Europa y la península |
+| 240–361 | 8,0–12,0 | Madrid: carreteras, calles y relieve |
+| 362–403 | 12,0–13,5 | Picado sobre los tejados hasta la calle de la Montera |
+| 403–500 | 13,5–16,7 | Vuelo por la Montera, entre la gente y bajo las luces de Navidad |
+| 500–599 | 16,7–20,0 | Puerta del Sol: la plaza, la torre, el reloj |
+| 600 | 20,0 | Duodécima campanada: fuegos y confeti |
+| 614–749 | 20,5–25,0 | «Feliz 2027» y la plaza celebrando |
 
-Las campanadas reales suenan cada 3 s. Aquí van cada 1,5 s para que quepan.
+Las campanadas suenan cada 1,5 s desde el segundo 3,5.
+
+Las reales suenan cada 3 s; aquí van más rápidas para que quepan.
 
 La cámara cae de forma continua: no frena en cada campanada. Las campanadas se marcan con el sonido, las uvas y las agujas.
 

@@ -103,7 +103,7 @@ def curva(puntos):
 
 
 fin = DURACION / FPS
-corte_plaza = segundos_de(PRIMERA + INTERVALO * 7)
+corte_plaza = segundos_de(constante('CORTE'))
 medianoche = campanada(12)
 
 # Viento del espacio que se apaga al acercarse a la ciudad.
