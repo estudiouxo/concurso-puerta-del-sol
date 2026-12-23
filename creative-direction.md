@@ -29,6 +29,8 @@ Duración: 25 s (750 frames). Las bases no fijan ninguna.
 
 Las campanadas reales suenan cada 3 s. Aquí van cada 1,5 s para que quepan.
 
+La cámara cae de forma continua: no frena en cada campanada. Las campanadas se marcan con el sonido, las uvas y las agujas.
+
 ## Color
 
 De frío a cálido: azul marino, crema, ámbar, y rojo con oro en el final. El crema hace de puente para que el azul y el ámbar no se ensucien al mezclarse.

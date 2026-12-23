@@ -1,48 +1,38 @@
 import {interpolate, Easing} from 'remotion';
 import {campanadasSonadas, DURACION, frameDeCampanada} from '../guion';
+import {curva} from './curva';
 import {CAMARA} from './escena';
+import {CORTE_A_LA_PLAZA} from './viaje';
+
+const MEDIANOCHE_EN = frameDeCampanada(12);
 
 export type Vista = {pos: [number, number, number]; mira: [number, number, number]; tanMedio: number; subida: number; apertura: number};
 
-const vista = (x: number, y: number, z: number, tanMedio: number, subida: number, miraX = 0): Vista => ({
-  pos: [x, y, z],
-  mira: [miraX, y, 0],
-  tanMedio,
-  subida,
+// frame, x, y, z de la cámara, apertura del objetivo, subida del encuadre
+const CLAVES = [
+  [CORTE_A_LA_PLAZA, -34, 40, 72, 0.5, -0.4],
+  [482, -17, 6.4, 37, 0.53, 0.13],
+  [525, -12.5, 7.6, 29, 0.5, 0.25],
+  [562, -8, 9.8, 24.5, 0.44, 0.33],
+  [MEDIANOCHE_EN, -6, 13, 23, 0.37, 0.27],
+  [MEDIANOCHE_EN + 30, -5.6, 13.2, 21.5, 0.37, 0.28],
+  // El único retroceso de la pieza: descubre la plaza celebrando y deja tiempo para mirarla.
+  [DURACION - 50, -14.5, 6.8, 34, 0.55, 0.17],
+  [DURACION - 1, -15.5, 6.6, 36, 0.56, 0.17],
+];
+
+// Arranca a toda velocidad, como venía del cielo, y desde ahí no vuelve a frenar en seco.
+const [x, y, z, tanMedio, subida] = [1, 2, 3, 4, 5].map((i) => curva(CLAVES.map((c) => c[0]), CLAVES.map((c) => c[i]), 2.4));
+
+export const camaraPlaza = (frame: number): Vista => ({
+  pos: [x(frame), y(frame), z(frame)],
+  mira: [0, y(frame), 0],
+  tanMedio: tanMedio(frame),
+  subida: subida(frame),
   apertura: CAMARA.apertura,
 });
 
-const CLAVES: [number, Vista][] = [
-  [frameDeCampanada(8), vista(-34, 40, 72, 0.5, -0.4)],
-  [frameDeCampanada(9), CAMARA],
-  [frameDeCampanada(10), vista(-12.5, 4.6, 29, 0.55, 0.17)],
-  [frameDeCampanada(11), vista(-8, 9.5, 24, 0.44, 0.36)],
-  [frameDeCampanada(12), vista(-6, 13, 23, 0.37, 0.27)],
-  [frameDeCampanada(12) + 30, vista(-5.6, 13.2, 21.5, 0.37, 0.28)],
-  // El único retroceso de la pieza: descubre la plaza celebrando y deja tiempo para mirarla.
-  [DURACION - 50, vista(-14.5, 6.8, 34, 0.55, 0.17)],
-  [DURACION - 1, vista(-15.5, 6.6, 36, 0.56, 0.17)],
-];
-
-export const camaraPlaza = (frame: number): Vista => {
-  let i = 0;
-  while (i < CLAVES.length - 2 && frame >= CLAVES[i + 1][0]) i++;
-  const [f0, a] = CLAVES[i];
-  const [f1, b] = CLAVES[i + 1];
-  const x = Math.min(1, Math.max(0, (frame - f0) / (f1 - f0)));
-  // Llega a toda velocidad del cielo y luego encadena golpes sin detenerse del todo.
-  const t = i === 0 ? 1 - (1 - x) ** 3 : x + (x * x * (3 - 2 * x) - x) * 0.7;
-  const m = (p: number, q: number) => p + (q - p) * t;
-  return {
-    pos: [m(a.pos[0], b.pos[0]), m(a.pos[1], b.pos[1]), m(a.pos[2], b.pos[2])],
-    mira: [m(a.mira[0], b.mira[0]), m(a.mira[1], b.mira[1]), 0],
-    tanMedio: m(a.tanMedio, b.tanMedio),
-    subida: m(a.subida, b.subida),
-    apertura: a.apertura,
-  };
-};
-
-const MEDIANOCHE = frameDeCampanada(12);
+const MEDIANOCHE = MEDIANOCHE_EN;
 
 export const ambiente = (frame: number) => {
   const tras = frame - MEDIANOCHE;

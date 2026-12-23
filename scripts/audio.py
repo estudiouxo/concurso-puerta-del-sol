@@ -129,13 +129,15 @@ for n in range(1, 13):
     cola = 4.6 if n == 12 else 2.6
     suma(campana(233.08, cola, n % 2), campanada(n), 0.2 if n < 12 else 0.27, 0.06 if n % 2 else -0.06)
 
-# Cada salto de escala llega con un barrido de aire que culmina en la campanada.
-for n in range(1, 9):
-    golpe = campanada(n)
-    fuerte = 1.8 if n == 8 else 1.0
-    largo = 0.9
-    suma(ruido(largo + 0.35, lambda t: rampa(t, 0, largo) ** 2.5 * (1 - rampa(t, largo, largo + 0.35)) ** 2,
-               lambda t: 250 + 2600 * rampa(t, 0, largo) ** 2, 0.5), golpe - largo, 0.13 * fuerte, -0.5 if n % 2 else 0.5)
+# Aire de la caída: crece sin cortes desde el espacio y culmina al llegar a la plaza.
+inicio_caida = segundos_de(PRIMERA)
+largo_caida = corte_plaza - inicio_caida
+for paneo in (-0.6, 0.6):
+    suma(ruido(largo_caida + 0.7,
+               lambda t: rampa(t, 0, largo_caida) ** 1.6 * (1 - rampa(t, largo_caida, largo_caida + 0.7)) ** 2,
+               lambda t: 160 + 1900 * rampa(t, 0, largo_caida) ** 2, 0.8), inicio_caida, 0.085, paneo)
+suma(ruido(1.25, lambda t: rampa(t, 0, 0.9) ** 2.5 * (1 - rampa(t, 0.9, 1.25)) ** 2,
+           lambda t: 250 + 2600 * rampa(t, 0, 0.9) ** 2, 0.5), corte_plaza - 0.9, 0.2)
 
 # Gritos al dar las doce.
 for i in range(46):
