@@ -31,6 +31,7 @@ precision highp int;
 uniform vec2 uRes;
 uniform float uMuestra;
 uniform float uFrame;
+uniform float uTiempo;
 uniform vec3 uPos, uDer, uArr, uFrente;
 uniform float uTan, uSubida, uFoco, uApertura;
 uniform sampler2D uEsfera;
@@ -130,8 +131,8 @@ void iPlanos(vec3 ro, vec3 rd, inout Hit h) {
       }
     } else if (k == 4) {
       float lado = sign(p.x), x = abs(p.x) - 0.95;
-      float caida = 8.35 - p.y - 0.05 * sin(x * 9.0 + lado);
-      solido = abs(x - 0.07 * sin(p.y * 4.0 + lado * 2.0) * caida) < 0.46 - 0.08 * caida && caida > 0.0 && caida < 1.75;
+      float caida = 8.35 - p.y - 0.05 * sin(x * 9.0 + lado + uTiempo * 4.0);
+      solido = abs(x - 0.07 * sin(p.y * 4.0 + lado * 2.0 - uTiempo * 3.0) * caida) < 0.46 - 0.08 * caida && caida > 0.0 && caida < 1.75;
       mat = 16;
     } else if (k == 5) {
       solido = abs(p.x) < 20.2 && p.y > 13.68 && p.y < 13.9 && fract(p.x * 2.8) < 0.55;
@@ -250,7 +251,9 @@ void iGente(vec3 ro, vec3 rd, inout Hit h, float instante) {
     float densidad = 0.36 + 0.44 * smoothstep(22.0, 7.0, centro.y);
     if (hash(celda + 3.7) < densidad && distance(centro, uPos.xz) > 7.0
         && distance(centro, vec2(${f(ARBOL.x)},${f(ARBOL.z)})) > 2.7) {
-      centro.x += (hash(celda + 8.0) - 0.5) * 0.14 * instante;
+      float fase = hash(celda + 8.0) * 6.28;
+      float t = uTiempo + instante / 60.0;
+      centro += vec2(sin(t * 2.1 + fase), sin(t * 1.4 + fase * 2.0)) * vec2(0.07, 0.04);
       persona(ro, rd, centro, celda, h);
     }
     float tSale = min(sig.x, sig.y);
@@ -260,7 +263,7 @@ void iGente(vec3 ro, vec3 rd, inout Hit h, float instante) {
   }
 }
 
-Hit traza(vec3 ro, vec3 rd, float tMax, float instante) {
+Hit traza(vec3 ro, vec3 rd, float tMax, float instante, bool conGente) {
   Hit h = Hit(tMax, vec3(0), 0, 0.0);
   vec3 ird = 1.0 / rd;
   if (rd.y < -1e-5) {
@@ -283,7 +286,7 @@ ${FAROLAS.map(
     iElipsoide(ro, rd, vec3(${f(x)},4.95,${f(z)}), vec3(0.17,0.23,0.17), 13, h);
   }`,
 ).join('\n')}
-  iGente(ro, rd, h, instante);
+  if (conGente) iGente(ro, rd, h, instante);
   return h;
 }
 
@@ -312,7 +315,8 @@ vec3 arbol(vec3 ro, vec3 rd, float tMax) {
     float punto = smoothstep(0.2, 0.08, length(dentro));
     float tono = hash(celda + 4.0);
     vec3 col = tono < 0.7 ? vec3(1.0, 0.62, 0.22) : tono < 0.9 ? vec3(1.0, 0.9, 0.72) : vec3(1.0, 0.2, 0.08);
-    suma += col * punto * 1.7 + vec3(0.006, 0.016, 0.008) * (1.0 - punto);
+    float titila = 0.75 + 0.25 * sin(uTiempo * 5.0 + tono * 40.0 + celda.x);
+    suma += col * punto * titila * 1.7 + vec3(0.006, 0.016, 0.008) * (1.0 - punto);
   }
   float te = dot(vec3(${f(ARBOL.x)}, cima + 0.2, ${f(ARBOL.z)}) - ro, rd);
   if (te > 0.0 && te < tMax) {
@@ -502,7 +506,7 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
     s.emision = mix(vec3(0.16, 0.26, 0.55), vec3(1.0, 0.72, 0.38), imagen) * 1.15;
   } else if (h.mat == 16) {
     float caida = 8.35 - p.y;
-    s.n = normalize(vec3(sin(p.x * 14.0 + p.y * 2.0) * 0.6, 0.15, 1.0));
+    s.n = normalize(vec3(sin(p.x * 14.0 + p.y * 2.0 - uTiempo * 5.0) * 0.6, 0.15, 1.0));
     if (p.x > 0.0) s.color = caida > 0.45 && caida < 1.3 ? vec3(0.26, 0.15, 0.02) : vec3(0.1, 0.008, 0.008);
     else {
       vec2 estrella = fract(vec2(p.x, p.y) * vec2(3.4, 2.6)) - 0.5;
@@ -601,7 +605,7 @@ vec3 luzDirecta(Superficie s, vec3 rd, float instante) {
   vec3 l = punto - s.p;
   float d = length(l);
   vec3 origen = s.p + s.n * 0.012;
-  if (traza(origen, l / d, d - 0.35, instante).mat != 0) return vec3(0);
+  if (traza(origen, l / d, d - 0.35, instante, true).mat != 0) return vec3(0);
   return elegida * suma / pesoElegido;
 }
 
@@ -650,7 +654,7 @@ void main() {
   vec3 rd = normalize(uPos + dir * uFoco - ro);
   float instante = azar() - 0.5;
 
-  Hit h = traza(ro, rd, 400.0, instante);
+  Hit h = traza(ro, rd, 400.0, instante, true);
   vec3 col;
   if (h.mat == 0) {
     col = cielo(rd);
@@ -660,7 +664,7 @@ void main() {
     if (s.metal < 0.5 && h.mat != 9 && h.mat != 13 && h.mat != 15) {
       vec3 origen = s.p + h.n * 0.015;
       vec3 d = haciaElHemisferio(s.n);
-      Hit hr = traza(origen, d, 45.0, instante);
+      Hit hr = traza(origen, d, 45.0, instante, false);
       vec3 llega = cielo(d);
       if (hr.mat != 0) {
         Superficie otra = material(hr, origen, d);
@@ -673,7 +677,7 @@ void main() {
       dr = normalize(dr + (vec3(azar(), azar(), azar()) - 0.5) * s.rugosidad * vec3(0.5, 1.6, 0.5));
       if (dot(dr, h.n) > 0.0 || h.mat == 9) {
         vec3 origen = s.p + h.n * 0.015;
-        Hit h2 = traza(origen, dr, 300.0, instante);
+        Hit h2 = traza(origen, dr, 300.0, instante, true);
         vec3 reflejo = h2.mat == 0 ? cielo(dr) : sombrea(material(h2, origen, dr), dr, instante);
         reflejo += arbol(origen, dr, h2.t);
         float fresnel = s.espejo * mix(0.35, 1.0, pow(1.0 - max(dot(-rd, s.n), 0.0), 4.0));
