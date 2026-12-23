@@ -25,7 +25,7 @@ const preparar = (gl: WebGL2RenderingContext) => {
   return (frame: number, segundos: number, muestras: number, fija: boolean) => {
     const vista = fija ? CAMARA : camaraPlaza(frame - OBTURADOR / 2);
     const despues = fija ? CAMARA : camaraPlaza(frame + OBTURADOR / 2);
-    const {minutos, fiesta, fuegos, exposicion} = fija ? {minutos: 0, fiesta: 0, fuegos: -1, exposicion: 1} : ambiente(frame);
+    const {minutos, fiesta, fuegos, exposicion, cierre} = fija ? {minutos: 0, fiesta: 0, fuegos: -1, exposicion: 1, cierre: 0} : ambiente(frame);
     const [px, py, pz] = vista.pos;
     const [mx, , mz] = vista.mira;
     const lejos = Math.hypot(mx - px, mz - pz);
@@ -38,6 +38,7 @@ const preparar = (gl: WebGL2RenderingContext) => {
     gl.uniform1f(u('uFiesta'), fiesta);
     gl.uniform1f(u('uFuegos'), fuegos);
     gl.uniform1f(u('uMinutos'), minutos);
+    gl.uniform1f(u('uCierre'), cierre);
     gl.uniform3f(u('uPos'), px, py, pz);
     gl.uniform3f(u('uPos2'), ...despues.pos);
     gl.uniform3f(u('uDer'), -frente[2], 0, frente[0]);

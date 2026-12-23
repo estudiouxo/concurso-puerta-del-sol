@@ -1,7 +1,7 @@
 import {random} from 'remotion';
 import {color, lienzo} from '../theme';
 
-const TONOS = [color.oro, color.crema, '#c8403a', '#e8a24a', '#6f8fd8'];
+const TONOS = [color.oro, color.crema, '#b88a3a', color.oro, '#8f2a22'];
 
 export const Confeti = ({tiempo, fuerza}: {tiempo: number; fuerza: number}) => (
   <svg width={lienzo.ancho} height={lienzo.alto} style={{position: 'absolute', inset: 0}}>
@@ -21,7 +21,8 @@ export const Confeti = ({tiempo, fuerza}: {tiempo: number; fuerza: number}) => (
           width={tam}
           height={tam * 0.66 * (0.15 + 0.85 * plano)}
           fill={TONOS[i % TONOS.length]}
-          opacity={fuerza * (cerca > 0.5 ? 0.55 : 0.85) * (0.55 + 0.45 * plano)}
+          // Se aparta del rótulo para no ensuciar las letras.
+          opacity={fuerza * (cerca > 0.5 ? 0.55 : 0.85) * (0.55 + 0.45 * plano) * (y > 1120 && y < 1500 && x > 120 && x < 960 ? 0.15 : 1)}
           transform={`translate(${x} ${y}) rotate(${giro})`}
           style={cerca > 0.35 ? {filter: `blur(${cerca * 7}px)`} : undefined}
         />

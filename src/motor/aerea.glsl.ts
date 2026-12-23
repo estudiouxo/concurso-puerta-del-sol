@@ -96,7 +96,7 @@ vec3 ciudad(vec2 p, float huella) {
   float densidad = textureLod(uRegion, ur, 6.0).r;
   densidad = clamp(densidad * 3.2, 0.0, 1.0) * smoothstep(12500.0, 2500.0, length(p * vec2(1.0, 0.85))) + 0.75 * smoothstep(5200.0, 1200.0, length(p));
   densidad *= 0.45 + 1.1 * fbm(p / 900.0);
-  vec3 c = vec3(0.004, 0.005, 0.01) + vec3(0.07, 0.036, 0.016) * densidad;
+  vec3 c = vec3(0.003, 0.0045, 0.012) + vec3(0.016, 0.017, 0.034) * densidad;
   c += SODIO * trama(p, huella) * densidad * 1.5;
   c += mix(SODIO, CALIDA, 0.4) * reg.r * (1.5 + 2.5 * smoothstep(20.0, 150.0, huella)) * borde;
   float punto = pow(hash(floor(p / max(18.0, huella))), 24.0);
@@ -115,7 +115,7 @@ vec3 calle(vec2 p, float huella) {
   float via = textureLod(uCentro, uc, lod).r;
   float cerca = textureLod(uCentro, uc, max(lod, 4.0)).r;
   float mugre = fbm(p / 2.3) * (0.5 + ruido(p * 2.1));
-  vec3 c = vec3(0.012, 0.011, 0.012) * (0.4 + 1.3 * mugre) + SODIO * cerca * 0.09 * (0.5 + mugre);
+  vec3 c = vec3(0.008, 0.01, 0.016) * (0.4 + 1.3 * mugre) + SODIO * cerca * 0.09 * (0.5 + mugre);
   c += SODIO * via * 0.16 * (0.55 + 0.9 * fbm(p / 7.0));
   vec2 celda = floor(p / 17.0);
   vec2 centro = (celda + 0.3 + 0.4 * vec2(hash(celda), hash(celda + 5.0))) * 17.0;
@@ -258,10 +258,10 @@ void main() {
       col = mix(col, detalle, cercano);
     }
     float bruma = 1.0 - exp(-max(t - d * 0.8, 0.0) / 6000.0);
-    col = mix(col, vec3(0.045, 0.028, 0.026), bruma);
+    col = mix(col, vec3(0.012, 0.016, 0.036), bruma);
   } else {
     float y = max(rd.y, 0.0);
-    col = mix(vec3(0.06, 0.036, 0.03), vec3(0.004, 0.009, 0.03), smoothstep(0.0, 0.16, y));
+    col = mix(vec3(0.028, 0.026, 0.044), vec3(0.003, 0.008, 0.03), smoothstep(0.0, 0.16, y));
     col += estrellas(rd) * smoothstep(0.08, 0.3, y) * 0.4;
   }
   salida = vec4(min(col, vec3(9.0)), 1.0);

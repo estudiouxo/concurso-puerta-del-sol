@@ -49,6 +49,10 @@ export const ambiente = (frame: number) => {
     // La manecilla avanza un minuto en cada campanada, con un pequeño rebote.
     minutos: campanadasSonadas(frame) - 12,
     fiesta: tras >= 0 ? 1 : 0,
+    cierre: interpolate(frame, [frameDeCampanada(10), MEDIANOCHE, MEDIANOCHE + 42, DURACION - 30], [0, 1, 1, 0.15], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }),
     fuegos: tras >= 0 ? tras / 30 : -1,
     exposicion:
       // En los primeros planos la piedra iluminada llena el cuadro: se cierra el diafragma.

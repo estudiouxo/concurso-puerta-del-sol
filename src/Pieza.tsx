@@ -24,7 +24,7 @@ export const Pieza = ({escala = 1, muestras = 48}: {escala?: number; muestras?: 
   const medianoche = frameDeCampanada(12);
   const {confeti} = ambiente(frame);
   // Un golpe de luz tapa el paso del mapa a la plaza, a toda velocidad en ambos lados.
-  const corte = interpolate(frame, [CORTE_A_LA_PLAZA - 5, CORTE_A_LA_PLAZA, CORTE_A_LA_PLAZA + 9], [0, 0.72, 0], {
+  const corte = interpolate(frame, [CORTE_A_LA_PLAZA - 4, CORTE_A_LA_PLAZA, CORTE_A_LA_PLAZA + 7], [0, 0.42, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });

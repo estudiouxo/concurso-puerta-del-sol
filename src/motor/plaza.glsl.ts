@@ -33,7 +33,7 @@ uniform float uMuestra;
 uniform float uFrame;
 uniform float uTiempo;
 uniform float uFiesta;
-uniform float uFuegos, uMinutos;
+uniform float uFuegos, uMinutos, uCierre;
 uniform vec3 uPos2;
 uniform vec3 uPos, uDer, uArr, uFrente;
 uniform float uTan, uSubida, uFoco, uApertura;
@@ -415,7 +415,7 @@ vec3 arbol(vec3 ro, vec3 rd, float tMax) {
 
 vec3 tinteFuego(float i) {
   float k = hash(vec2(i, 12.0));
-  return k < 0.35 ? vec3(1.0, 0.62, 0.16) : k < 0.55 ? vec3(1.0, 0.16, 0.08) : k < 0.75 ? vec3(0.9, 0.9, 1.0) : k < 0.88 ? vec3(0.2, 0.55, 1.0) : vec3(0.3, 1.0, 0.4);
+  return k < 0.5 ? vec3(1.0, 0.6, 0.16) : k < 0.78 ? vec3(1.0, 0.86, 0.6) : vec3(0.85, 0.12, 0.07);
 }
 vec3 fuegos(vec3 ro, vec3 rd) {
   if (uFuegos < 0.0 || rd.z > -0.05) return vec3(0);
@@ -743,7 +743,7 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
     s.emision = vec3(1.0, 0.56, 0.2) * 3.2;
   }
   if ((h.mat == ${MAT.muro} || h.mat == ${MAT.zocalo} || h.mat == ${MAT.piedra} || h.mat == 8) && s.espejo == 0.0) {
-    s.color = envejece(s.color * mugre(p), p, q);
+    s.color = envejece(s.color * mugre(p), p, q) * mix(1.0, 0.55, uCierre);
     // El cuerpo del edificio queda un escalón por debajo de la torre para que mande el reloj.
     s.color *= mix(0.64, 1.0, smoothstep(14.4, 16.2, p.y));
     s.n = relieve(q, s.n, h.mat == ${MAT.muro} ? 0.004 : 0.007, h.mat == ${MAT.muro} ? 9.0 : 6.0);

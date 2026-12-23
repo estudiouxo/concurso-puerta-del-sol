@@ -5,7 +5,7 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "previa": "rm -rf out/previa && remotion render src/index.ts Pieza out/previa --sequence --image-format=png --concurrency=1 --timeout=1500000 --props='{\"escala\":0.4,\"muestras\":10}' && ./scripts/montar.sh out/previa previews/previa.mp4 540",
-    "render": "remotion render src/index.ts Pieza out/frames --sequence --image-format=png --concurrency=1 --timeout=1500000 --props='{\"escala\":1,\"muestras\":64}' && ./scripts/montar.sh out/frames out/las-doce-campanadas.mp4"
+    "render": "./scripts/render.sh"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "5.3.1",
