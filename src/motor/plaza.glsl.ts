@@ -293,8 +293,8 @@ vec3 adornos(vec3 ro, vec3 rd, float tMax) {
     if (t < 0.0 || t > tMax) continue;
     vec3 p = ro + rd * t;
     for (int j = 0; j < 2; j++) {
-      vec2 c = vec2(CX + (j == 0 ? -2.3 : 2.1) * (k % 2 == 0 ? 1.0 : 0.6), 11.6 + (j == 0 ? 0.9 : -0.8));
-      float radio = j == 0 ? 1.7 : 1.1;
+      vec2 c = vec2(CX + (j == 0 ? -1.0 : 1.0) * (k % 2 == 0 ? 4.2 : 3.6), 12.4 + (j == 0 ? 0.9 : -0.5));
+      float radio = j == 0 ? 1.5 : 1.05;
       vec2 d = p.xy - c;
       float r = length(d);
       if (abs(d.y) < 0.02 && abs(p.x - CX) < CM) suma += vec3(0.02);
@@ -302,8 +302,8 @@ vec3 adornos(vec3 ro, vec3 rd, float tMax) {
       float anillo = r * 3.0, arco = atan(d.y, d.x) * r * 7.0;
       float punto = smoothstep(0.3, 0.08, length(vec2(fract(anillo) - 0.5, (fract(arco) - 0.5) * 0.5)));
       float tono = hash(vec2(floor(anillo), float(k * 2 + j)));
-      vec3 col = tono < 0.45 ? vec3(0.12, 0.3, 1.0) : tono < 0.75 ? vec3(0.85, 0.9, 1.0) : tono < 0.9 ? vec3(1.0, 0.25, 0.55) : vec3(1.0, 0.7, 0.2);
-      suma += col * punto * 2.0 * mix(0.2, 1.0, smoothstep(6.0, 34.0, t)) * (0.8 + 0.2 * sin(uTiempo * 4.0 + floor(arco) + floor(anillo)));
+      vec3 col = tono < 0.3 ? vec3(0.2, 0.36, 0.85) : tono < 0.65 ? vec3(1.0, 0.86, 0.62) : vec3(1.0, 0.62, 0.18);
+      suma += col * punto * 1.15 * mix(0.2, 1.0, smoothstep(6.0, 34.0, t)) * (0.8 + 0.2 * sin(uTiempo * 4.0 + floor(arco) + floor(anillo)));
     }
   }
   return suma;
@@ -725,7 +725,7 @@ void fachadaCalle(inout Superficie s) {
       vec3 fondo = k < 0.3 ? vec3(0.015) : k < 0.5 ? vec3(0.22, 0.015, 0.012) : k < 0.7 ? vec3(0.012, 0.04, 0.16) : vec3(0.3, 0.24, 0.14);
       s.color = fondo;
       float letra = step(0.5, hash(floor(vec2(u * 6.0, p.y * 8.0)))) * step(abs(p.y - 3.52), 0.19) * step(0.5, fu) * step(fu, 3.0);
-      s.emision = letra * (k < 0.5 ? vec3(1.0, 0.8, 0.42) : vec3(0.85, 0.92, 1.0)) * 2.6 + fondo * step(0.55, hash(vec2(vano, 9.0)));
+      s.emision = letra * (k < 0.5 ? vec3(1.0, 0.8, 0.42) : vec3(0.85, 0.92, 1.0)) * 1.4 + fondo * step(0.55, hash(vec2(vano, 9.0)));
     } else if (p.y < 2.95 && fu > 0.3 && fu < 3.2) {
       if (k < 0.8) {
         vec3 tinte = k < 0.45 ? vec3(1.0, 0.72, 0.4) : k < 0.65 ? vec3(0.82, 0.9, 1.0) : vec3(1.0, 0.55, 0.62);
@@ -736,7 +736,7 @@ void fachadaCalle(inout Superficie s) {
         float maniqui = step(length(vec2(columna * 2.6, max(abs(p.y - 1.25) - 0.45, 0.0))), 0.42) * step(0.45, hash(vec2(floor(u / 0.72), vano)));
         marco = marco || abs(mod(fu, 0.97) - 0.48) > 0.455;
         float foco = 0.35 + 0.65 * smoothstep(0.4, 2.8, p.y);
-        s.emision = marco ? vec3(0) : tinte * genero * foco * (0.35 + 0.9 * ruido(vec2(u * 0.9, p.y * 0.8))) * (1.0 - 0.85 * maniqui);
+        s.emision = marco ? vec3(0) : tinte * genero * foco * (0.2 + 0.55 * ruido(vec2(u * 0.9, p.y * 0.8))) * (1.0 - 0.85 * maniqui);
         s.rugosidad = 0.1;
       } else {
         s.color = vec3(0.1, 0.095, 0.1) * (0.55 + 0.45 * step(0.5, fract(p.y * 9.0))) * (0.6 + 0.7 * fbm(vec2(u, p.y) * 3.0));

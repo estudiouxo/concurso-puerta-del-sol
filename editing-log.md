@@ -20,3 +20,4 @@
 - El autor nota que el vídeo avanza a saltos: la cámara frenaba en cada campanada. Se cambia por una sola curva continua y el aire de los barridos pasa a ser uno solo.
 - El autor pide meterse en una calle que lleve a la Puerta del Sol, como en la referencia. Se comprueba con OpenStreetMap que la calle de la Montera baja de la Gran Vía a Sol y se miran fotos libres de Wikimedia Commons (solo como referencia visual; no se usan ni se copian imágenes de Street View).
 - Vuelo a pie de calle construido por código: fachadas con balcones de forja, comercios, farolillos, luces de Navidad y multitud. La primera versión con edificios sueltos tumbaba la gráfica; se sustituye por fórmulas para la calle y las manzanas.
+- Auditoría del vuelo por la calle: los círculos rosas y blancos y los escaparates tiraban de la mirada y tapaban el reloj. Fuera el rosa, menos brillo y centro despejado.
