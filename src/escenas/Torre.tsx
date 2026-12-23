@@ -30,7 +30,8 @@ const useMateriales = () =>
     });
     const tinta = new THREE.MeshStandardMaterial({color: color.tinta, roughness: 0.35, metalness: 0.4});
     const ventana = new THREE.MeshBasicMaterial({color: color.ambar, toneMapped: false});
-    return {piedra, cornisa, ladrillo, hierro, oro, tinta, ventana};
+    const apagada = new THREE.MeshStandardMaterial({color: color.marino, roughness: 0.3});
+    return {piedra, cornisa, ladrillo, hierro, oro, tinta, ventana, apagada};
   }, []);
 
 type Materiales = ReturnType<typeof useMateriales>;
@@ -168,7 +169,7 @@ const Fachada = ({m}: {m: Materiales}) => (
       [-2.7, -1.62, -0.54, 0.54, 1.62, 2.7].map((x) => (
         <group key={`${x}-${y}`} position={[x, y, -0.13]}>
           <Caja en={[0, 0, 0]} medida={[0.58, 0.88, 0.04]} material={m.cornisa} />
-          <Caja en={[0, -0.02, 0.025]} medida={[0.44, 0.72, 0.02]} material={m.ventana} />
+          <Caja en={[0, -0.02, 0.025]} medida={[0.44, 0.72, 0.02]} material={x === -1.62 || x === 0.54 ? m.ventana : m.apagada} />
           <Caja en={[0, -0.02, 0.045]} medida={[0.025, 0.72, 0.02]} material={m.hierro} />
           <Caja en={[0, 0.08, 0.045]} medida={[0.44, 0.025, 0.02]} material={m.hierro} />
           <Caja en={[0, 0.5, 0.05]} medida={[0.68, 0.09, 0.12]} material={m.cornisa} />

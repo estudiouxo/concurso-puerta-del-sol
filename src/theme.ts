@@ -17,4 +17,4 @@ export const lienzo = {ancho: 1080, alto: 1920} as const;
 // Fuera de estos márgenes tapan los botones y textos de Reels y TikTok.
 export const seguro = {arriba: 154, abajo: 422, derecha: 162, izquierda: 108} as const;
 
-export const fuente = {familia: 'Cormorant Garamond', titulo: 168, dato: 46} as const;
+export const fuente = {familia: 'Cormorant Garamond', titulo: 196, dato: 46} as const;

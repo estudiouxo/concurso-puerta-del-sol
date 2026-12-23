@@ -6,3 +6,5 @@
 - Consulta de tres cuadernos de NotebookLM del autor: concurso, animación con Claude, y color y composición (Kandinsky, Albers, Taffarel).
 - Claude propone tres historias. El autor elige «Las doce campanadas».
 - Guion de 600 frames y creación del repositorio.
+- Primera imagen fija, el reloj a medianoche, construida con código. Correcciones tras mirarla: arco del frontón, corte de luz en la esfera, templete poco visible y rótulo encima del reloj.
+- Auditoría en el cuaderno de color y composición: esfera demasiado grande, cielo más claro abajo, fuegos que competían con el reloj y tercio inferior con demasiados detalles. Corregido; segunda pasada: apto.

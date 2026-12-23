@@ -3,15 +3,15 @@ import {CAMPANADAS} from '../guion';
 
 const UVA = 44;
 
-export const Uvas = ({encendidas, escala}: {encendidas: number; escala: string}) => (
+export const Uvas = ({encendidas, escala}: {encendidas: number; escala?: string}) => (
   <div
     style={{
       position: 'absolute',
-      left: seguro.izquierda,
+      left: escala ? seguro.izquierda : seguro.derecha,
       right: seguro.derecha,
       bottom: seguro.abajo,
       display: 'flex',
-      justifyContent: 'space-between',
+      justifyContent: escala ? 'space-between' : 'center',
       alignItems: 'center',
       fontFamily: fuente.familia,
       fontWeight: 600,
@@ -38,7 +38,7 @@ export const Uvas = ({encendidas, escala}: {encendidas: number; escala: string})
         );
       })}
     </div>
-    <div style={{fontVariantNumeric: 'tabular-nums'}}>{escala}</div>
+    {escala ? <div style={{fontVariantNumeric: 'tabular-nums'}}>{escala}</div> : null}
   </div>
 );
 
@@ -46,7 +46,7 @@ export const Titulo = ({texto}: {texto: string}) => (
   <div
     style={{
       position: 'absolute',
-      top: 1215,
+      top: 1185,
       left: 0,
       width: lienzo.ancho,
       textAlign: 'center',

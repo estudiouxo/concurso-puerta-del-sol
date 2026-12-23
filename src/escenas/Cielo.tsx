@@ -2,10 +2,8 @@ import {AbsoluteFill, random} from 'remotion';
 import {color, lienzo} from '../theme';
 
 const ESTALLIDOS = [
-  {x: 190, y: 300, radio: 190, tono: color.oro},
-  {x: 885, y: 235, radio: 165, tono: '#f08a6a'},
-  {x: 935, y: 705, radio: 140, tono: color.crema},
-  {x: 120, y: 760, radio: 125, tono: color.ambar},
+  {x: 868, y: 360, radio: 195, tono: color.oro},
+  {x: 165, y: 705, radio: 125, tono: '#f08a6a'},
 ];
 
 const Palmera = ({x, y, radio, tono}: (typeof ESTALLIDOS)[number]) => (
@@ -44,7 +42,7 @@ const Palmera = ({x, y, radio, tono}: (typeof ESTALLIDOS)[number]) => (
 
 export const Cielo = () => (
   <AbsoluteFill
-    style={{background: `linear-gradient(180deg, ${color.noche} 0%, ${color.marino} 55%, ${color.azulLuz} 100%)`}}
+    style={{background: `linear-gradient(180deg, ${color.noche} 0%, ${color.marino} 16%, ${color.azulLuz} 40%, ${color.marino} 60%, ${color.noche} 82%)`}}
   >
     <svg width={lienzo.ancho} height={lienzo.alto}>
       {Array.from({length: 260}, (_, i) => (
@@ -57,7 +55,7 @@ export const Cielo = () => (
           opacity={0.25 + random(`eo-${i}`) * 0.6}
         />
       ))}
-      <g style={{mixBlendMode: 'screen'}}>
+      <g style={{mixBlendMode: 'screen'}} opacity={0.7}>
         {ESTALLIDOS.map((e) => (
           <Palmera key={e.x} {...e} />
         ))}
