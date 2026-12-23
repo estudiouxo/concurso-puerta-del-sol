@@ -4,13 +4,15 @@
 
 Remotion 4.0.550 con three.js dentro (`@remotion/three`). Remotion dibuja frame a frame, así que el resultado es el mismo en cada render.
 
-## Geometría en vez de trazado de rayos
+## Imagen calculada por un sombreador propio
 
-El equipo es un Mac Intel de dos núcleos con gráfica integrada. La referencia parece lanzar un rayo por píxel; aquí la escena se construye con geometría y texturas, que este equipo dibuja mucho más rápido.
+La primera imagen, con geometría sencilla de three.js, parecía un dibujo. Ahora cada píxel lo calcula un sombreador WebGL2 escrito para este proyecto: lanza rayos contra la escena, calcula sombras suaves y reflejos en el suelo mojado, y promedia muchas muestras. No intervienen programas de modelado 3D ni generadores de vídeo.
+
+El equipo es un Mac Intel de dos núcleos con gráfica integrada: como el render no es en tiempo real, se cambia velocidad por calidad. Cada dibujo se reparte en teselas para que la gráfica no se reinicie.
 
 ## Desenfoque
 
-Un desenfoque radial en la imagen ya dibujada, no varias muestras por frame: multiplicar las muestras multiplica el tiempo de render.
+Profundidad de campo y movimiento salen de las propias muestras: cada una usa un punto distinto de la lente y del instante.
 
 ## Render
 

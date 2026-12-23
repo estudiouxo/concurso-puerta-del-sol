@@ -1,0 +1,138 @@
+// Geometría de la plaza en metros. Y es la altura y +Z mira hacia la cámara.
+export const MAT = {
+  muro: 1,
+  piedra: 2,
+  zocalo: 3,
+  hierro: 4,
+  oro: 5,
+  teja: 6,
+  lateral: 7,
+} as const;
+
+type V = [number, number, number];
+type Caja = {min: V; max: V; mat: number};
+type Cilindro = {x: number; z: number; r: number; y0: number; y1: number; mat: number};
+type Elipsoide = {c: V; r: V; mat: number};
+
+const caja = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, mat: number): Caja => ({
+  min: [x0, y0, z0],
+  max: [x1, y1, z1],
+  mat,
+});
+
+const simetrica = (mitad: number, y0: number, y1: number, z0: number, z1: number, mat: number) =>
+  caja(-mitad, mitad, y0, y1, z0, z1, mat);
+
+export const VENTANAS_X = Array.from({length: 13}, (_, i) => -18.28 + i * 3.046);
+export const FRENTE_CENTRAL = 4.7;
+
+const pilastras = Array.from({length: 14}, (_, i) => -19.8 + i * 3.046).filter(
+  (x) => Math.abs(x) > FRENTE_CENTRAL + 0.3,
+);
+
+const balcones = VENTANAS_X.map((x) => {
+  const z = Math.abs(x) < FRENTE_CENTRAL ? 0.5 : 0;
+  return {x, z};
+});
+
+export const GRUPOS: {cajas: Caja[]; cilindros: Cilindro[]; elipsoides: Elipsoide[]}[] = [
+  {
+    cajas: [
+      simetrica(20, 0, 14, -8, 0, MAT.muro),
+      simetrica(20.1, 0, 4.4, -0.5, 0.16, MAT.zocalo),
+      simetrica(FRENTE_CENTRAL, 4.4, 14, -0.5, 0.5, MAT.piedra),
+      simetrica(20.35, 4.4, 4.62, -0.5, 0.55, MAT.piedra),
+      simetrica(20.5, 4.62, 4.8, -0.5, 0.72, MAT.piedra),
+      simetrica(20.3, 13.9, 14.15, -0.5, 0.6, MAT.piedra),
+      simetrica(20.55, 14.15, 14.38, -0.5, 0.9, MAT.piedra),
+      simetrica(20.4, 14.38, 14.6, -0.5, 0.75, MAT.piedra),
+      simetrica(20.1, 15.5, 15.68, 0.1, 0.55, MAT.piedra),
+      simetrica(19.6, 14.6, 15.1, -8, -0.8, MAT.teja),
+      ...pilastras.map((x) => caja(x - 0.27, x + 0.27, 4.8, 13.9, 0, 0.22, MAT.piedra)),
+      ...[-19.9, -6.6, 6.6, 19.9].map((x) => caja(x - 0.3, x + 0.3, 14.6, 15.72, 0.1, 0.6, MAT.piedra)),
+      ...[-4.5, -1.55, 1.55, 4.5].map((x) => caja(x - 0.42, x + 0.42, 13.5, 13.9, 0.5, 1.2, MAT.piedra)),
+      ...balcones.map(({x, z}) => caja(x - 1.15, x + 1.15, 5.42, 5.6, z, z + 0.95, MAT.piedra)),
+      ...balcones.map(({x, z}) => caja(x - 1.02, x + 1.02, 8.68, 8.86, z, z + 0.42, MAT.piedra)),
+      ...balcones.map(({x, z}) => caja(x - 0.85, x + 0.85, 10.12, 10.3, z, z + 0.3, MAT.piedra)),
+    ],
+    cilindros: [-4.5, -1.55, 1.55, 4.5].map((x) => ({x, z: 0.86, r: 0.26, y0: 4.8, y1: 13.5, mat: MAT.piedra})),
+    elipsoides: [],
+  },
+  {
+    cajas: [
+      simetrica(3.2, 14.6, 21.7, -3, 0.4, MAT.piedra),
+      simetrica(3.4, 16.1, 16.35, -3.2, 0.62, MAT.piedra),
+      simetrica(3.55, 16.35, 16.6, -3.3, 0.78, MAT.piedra),
+      simetrica(3.4, 21.7, 21.95, -3.2, 0.66, MAT.piedra),
+      simetrica(3.65, 21.95, 22.3, -3.4, 0.9, MAT.piedra),
+      simetrica(2.55, 25.25, 25.55, -2.25, 0.45, MAT.piedra),
+      simetrica(2.75, 25.55, 25.75, -2.4, 0.65, MAT.piedra),
+      ...[-3, 3].map((x) => caja(x - 0.28, x + 0.28, 16.6, 21.7, 0.4, 0.66, MAT.piedra)),
+      ...[-3.2, 3.2].map((x) => caja(x - 0.2, x + 0.2, 22.3, 23.0, -0.1, 0.3, MAT.piedra)),
+    ],
+    cilindros: [
+      ...[-2.25, -0.95, 0.95, 2.25].flatMap((x) =>
+        [0.15, -1.95].map((z) => ({x, z, r: 0.17, y0: 22.3, y1: 25.25, mat: MAT.piedra})),
+      ),
+      {x: 0, z: -0.9, r: 0.06, y0: 26.8, y1: 29.6, mat: MAT.hierro},
+    ],
+    elipsoides: [
+      {c: [0, 25.75, -0.9], r: [2.0, 1.35, 1.25], mat: MAT.hierro},
+      {c: [0, 23.55, -0.9], r: [0.75, 0.85, 0.75], mat: MAT.oro},
+      {c: [0, 28.5, -0.9], r: [0.46, 0.46, 0.46], mat: MAT.oro},
+      {c: [-3.2, 23.35, 0.1], r: [0.19, 0.42, 0.19], mat: MAT.oro},
+      {c: [3.2, 23.35, 0.1], r: [0.19, 0.42, 0.19], mat: MAT.oro},
+    ],
+  },
+  {
+    cajas: [
+      caja(23, 34, 0, 16.5, 1, 13, MAT.lateral),
+      caja(22.6, 34, 16.5, 17, 0.7, 13.3, MAT.piedra),
+      caja(24, 35, 0, 19, 13.4, 27, MAT.lateral),
+      caja(23.6, 35, 19, 19.5, 13.1, 27.3, MAT.piedra),
+      caja(-36, -24.5, 0, 17, -6, 12, MAT.lateral),
+      caja(-36, -24.1, 17, 17.5, -6.3, 12.3, MAT.piedra),
+    ],
+    cilindros: [],
+    elipsoides: [],
+  },
+];
+
+export const FAROLAS: [number, number][] = [
+  [-7, 7],
+  [7.5, 6],
+  [-12, 18],
+  [3, 26],
+];
+
+export const ARBOL = {x: -0.5, z: 15, radio: 2.5, alto: 9.5};
+
+type Luz = {p: V; color: V; dir: V; cono: number; radio: number};
+
+const calida: V = [1, 0.58, 0.26];
+const luz = (p: V, color: V, potencia: number, dir: V = [0, 0, 0], cono = -1, radio = 0.25): Luz => ({
+  p,
+  color: [color[0] * potencia, color[1] * potencia, color[2] * potencia],
+  dir,
+  cono,
+  radio,
+});
+
+export const LUCES: Luz[] = [
+  ...[-18, -12, -6, 0, 6, 12, 18].map((x) => luz([x, 0.4, 2.6], calida, 34, [0, 0.93, -0.37], 0.3)),
+  ...[-12, 0, 12].map((x) => luz([x, 5.0, 1.7], calida, 9, [0, 0.95, -0.32], 0.2)),
+  ...[-4.4, 4.4].map((x) => luz([x, 16.9, 2.4], calida, 17, [-x * 0.09, 0.82, -0.56], 0.45)),
+  luz([0, 22.7, -0.9], [1, 0.52, 0.2], 7),
+  ...FAROLAS.map(([x, z]) => luz([x, 4.6, z], [1, 0.66, 0.32], 26)),
+  luz([ARBOL.x, 4.5, ARBOL.z + 2.8], [1, 0.66, 0.36], 30, [0, 0, 0], -1, 1.5),
+  luz([21, 5, 9], [1, 0.45, 0.3], 30),
+  luz([-30, 45, 40], [0.42, 0.55, 1], 620, [0, 0, 0], -1, 3),
+];
+
+export const CAMARA = {
+  pos: [-17, 6.4, 37] as V,
+  mira: [-0.6, 6.4, 0] as V,
+  tanMedio: 0.58,
+  subida: 0.11,
+  apertura: 0.07,
+};
