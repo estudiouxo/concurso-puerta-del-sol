@@ -37,20 +37,34 @@ float hash(vec2 p) {
 }
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 
+vec3 luz(vec2 uv) { return texture(uImagen, uv).rgb / uMuestras; }
+
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
-  vec2 borde = (uv - 0.5) * 0.0022;
-  vec3 c;
-  c.r = texture(uImagen, uv + borde).r;
-  c.g = texture(uImagen, uv).g;
-  c.b = texture(uImagen, uv - borde).b;
-  c /= uMuestras;
-  c += texture(uHaloCorto, uv).rgb * 0.16 + texture(uHaloLargo, uv).rgb * 0.18;
-  c *= 1.05;
-  vec2 v = (uv - 0.5) * vec2(0.85, 1.0);
-  c *= 1.0 - dot(v, v) * 0.75;
+  vec2 px = 1.0 / uRes;
+  vec2 borde = (uv - 0.5) * 0.0016;
+  vec3 centro = luz(uv);
+  vec3 a = luz(uv + vec2(px.x, 0.0)), b = luz(uv - vec2(px.x, 0.0)), d = luz(uv + vec2(0.0, px.y)), e = luz(uv - vec2(0.0, px.y));
+  vec3 techo = max(max(a, b), max(d, e));
+  // Un píxel mucho más claro que sus vecinos es ruido del cálculo, no un detalle.
+  centro = min(centro, techo * 1.25 + 0.02);
+  vec3 c = centro + (centro - (a + b + d + e) * 0.25) * 0.16;
+  c.r *= luz(uv + borde).r / max(luz(uv).r, 1e-4);
+  c.b *= luz(uv - borde).b / max(luz(uv).b, 1e-4);
+  vec3 cerca = texture(uHaloCorto, uv).rgb;
+  c = max(c, 0.0) + cerca * vec3(0.2, 0.1, 0.06) + texture(uHaloLargo, uv).rgb * 0.13;
+  c *= 1.14;
+  vec2 v = (uv - 0.5) * vec2(0.8, 1.0);
+  c *= pow(1.0 / (1.0 + dot(v, v) * 0.55), 2.0);
   c = pow(aces(c), vec3(1.0 / 2.2));
-  float grano = hash(gl_FragCoord.xy + uFrame * 61.7) + hash(gl_FragCoord.xy * 1.7 + uFrame * 13.3) - 1.0;
-  c += grano * 0.035 * (1.0 - 0.6 * dot(c, vec3(0.333)));
+
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.16);
+  float gris = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(vec3(gris), c, 0.93);
+  c += vec3(-0.006, 0.002, 0.014) * (1.0 - smoothstep(0.0, 0.5, gris)) + vec3(0.014, 0.004, -0.012) * smoothstep(0.45, 1.0, gris);
+
+  vec2 g = floor(gl_FragCoord.xy / 1.4) + uFrame * 61.7;
+  float grano = hash(g) + hash(g * 1.7 + 13.3) - 1.0;
+  c += grano * 0.032 * (0.35 + 0.65 * (1.0 - abs(gris * 2.0 - 0.8)));
   salida = vec4(c, 1.0);
 }`;

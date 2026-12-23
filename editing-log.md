@@ -10,3 +10,4 @@
 - Auditoría en el cuaderno de color y composición: esfera demasiado grande, cielo más claro abajo, fuegos que competían con el reloj y tercio inferior con demasiados detalles. Corregido; segunda pasada: apto.
 - El autor pide imagen real, no dibujo, calculada solo con código. Se sustituye el estilo por un sombreador propio de trazado de rayos. Primera prueba de la plaza: sobreexpuesta y con grano; ajustada y dibujada a 1080×1920.
 - Auditoría de la plaza realista: el árbol competía con el reloj, reloj pequeño y descentrado, farolas y gorros distraían, cielo violáceo. Corregido; segunda pasada: apto como plano general. Unos 90 s por imagen a 1080×1920 en este equipo.
+- El autor pide calidad de fotografía. Gente articulada con móviles, banderas, dentículos, piedra envejecida, un rebote de luz y revelado de cámara (profundidad de campo, halo, viñeta, grano). 72 muestras: unos 2 min 40 s por imagen de principio a fin.

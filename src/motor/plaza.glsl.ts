@@ -109,8 +109,8 @@ ${GRUPOS.map(grupo).join('\n')}
 // Rejas, balaustres y arcos: planos con huecos por los que el rayo pasa.
 void iPlanos(vec3 ro, vec3 rd, inout Hit h) {
   if (abs(rd.z) < 1e-4) return;
-  for (int k = 0; k < 4; k++) {
-    float z = k == 0 ? 0.93 : k == 1 ? 1.43 : k == 2 ? 0.35 : 0.3;
+  for (int k = 0; k < 7; k++) {
+    float z = k == 0 ? 0.93 : k == 1 ? 1.43 : k == 2 ? 0.35 : k == 3 ? 0.3 : k == 4 ? 1.62 : k == 5 ? 0.82 : 0.84;
     float t = (z - ro.z) / rd.z;
     if (t < 0.001 || t >= h.t) continue;
     vec2 p = ro.xy + rd.xy * t;
@@ -128,6 +128,17 @@ void iPlanos(vec3 ro, vec3 rd, inout Hit h) {
         solido = u < 0.06 + 0.09 * pow(max(0.0, sin(v * 3.14159)), 2.0) * (1.0 - v * 0.6);
         mat = ${MAT.piedra};
       }
+    } else if (k == 4) {
+      float lado = sign(p.x), x = abs(p.x) - 0.95;
+      float caida = 8.35 - p.y - 0.05 * sin(x * 9.0 + lado);
+      solido = abs(x - 0.07 * sin(p.y * 4.0 + lado * 2.0) * caida) < 0.46 - 0.08 * caida && caida > 0.0 && caida < 1.75;
+      mat = 16;
+    } else if (k == 5) {
+      solido = abs(p.x) < 20.2 && p.y > 13.68 && p.y < 13.9 && fract(p.x * 2.8) < 0.55;
+      mat = ${MAT.piedra};
+    } else if (k == 6) {
+      solido = abs(p.x) < 3.4 && p.y > 21.5 && p.y < 21.7 && fract(p.x * 3.4) < 0.55;
+      mat = ${MAT.piedra};
     } else if (abs(p.x) < 2.45 && p.y > 23.9 && p.y < 25.25) {
       float c = p.x < -0.95 ? -1.6 : p.x > 0.95 ? 1.6 : 0.0;
       float r = c == 0.0 ? 0.8 : 0.55;
@@ -154,9 +165,76 @@ void iEsfera(vec3 ro, vec3 rd, inout Hit h) {
   h.t = t; h.n = vec3(0, 0, 1); h.mat = 9;
 }
 
-#define CELDA 1.05
+float tCapsula(vec3 ro, vec3 rd, vec3 pa, vec3 pb, float r) {
+  vec3 ba = pb - pa, oa = ro - pa;
+  float baba = dot(ba, ba), bard = dot(ba, rd), baoa = dot(ba, oa), rdoa = dot(rd, oa);
+  float a = baba - bard * bard, b = baba * rdoa - baoa * bard;
+  float c = baba * dot(oa, oa) - baoa * baoa - r * r * baba;
+  float k = b * b - a * c;
+  if (k < 0.0) return -1.0;
+  float t = (-b - sqrt(k)) / a;
+  float y = baoa + t * bard;
+  if (y > 0.0 && y < baba) return t;
+  vec3 oc = y <= 0.0 ? oa : ro - pb;
+  b = dot(rd, oc);
+  k = b * b - dot(oc, oc) + r * r;
+  return k > 0.0 ? -b - sqrt(k) : -1.0;
+}
+void capsula(vec3 ro, vec3 rd, vec3 pa, vec3 pb, float r, int mat, inout Hit h) {
+  float t = tCapsula(ro, rd, pa, pb, r);
+  if (t < 0.001 || t >= h.t) return;
+  h.t = t;
+  vec3 q = ro + rd * t - pa, ba = pb - pa;
+  h.n = (q - ba * clamp(dot(q, ba) / dot(ba, ba), 0.0, 1.0)) / r;
+  h.mat = mat;
+}
+
+void persona(vec3 ro, vec3 rd, vec2 c, vec2 celda, inout Hit h) {
+  vec2 o = ro.xz - c, d = rd.xz;
+  float A = dot(d, d), B = dot(o, d), k = B * B - A * (dot(o, o) - 0.34);
+  if (k < 0.0) return;
+  float tn = (-B - sqrt(k)) / A, tf = (-B + sqrt(k)) / A;
+  if (tf < 0.0 || tn > h.t || min(ro.y + rd.y * max(tn, 0.0), ro.y + rd.y * tf) > 2.4) return;
+
+  float T = 0.9 + 0.17 * hash(celda + 5.1);
+  float giro = (hash(celda + 2.2) - 0.5) * 1.5;
+  vec3 L = vec3(cos(giro), 0.0, sin(giro)), F = vec3(sin(giro), 0.0, -cos(giro));
+  vec3 b = vec3(c.x, 0.0, c.y), Y = vec3(0.0, T, 0.0);
+  float ancho = 0.85 + 0.3 * hash(celda + 6.3);
+  float antes = h.t;
+
+  capsula(ro, rd, b + L * 0.1 * T + Y * 0.08, b + L * 0.08 * T + Y * 0.86, 0.072 * T, 17, h);
+  capsula(ro, rd, b - L * 0.1 * T + Y * 0.08, b - L * 0.08 * T + Y * 0.86, 0.072 * T, 17, h);
+  capsula(ro, rd, b + Y * 0.93, b + F * 0.02 + Y * 1.27, 0.165 * T * ancho, 10, h);
+  capsula(ro, rd, b + L * 0.15 * T * ancho + Y * 1.39, b - L * 0.15 * T * ancho + Y * 1.39, 0.108 * T, 10, h);
+  capsula(ro, rd, b + Y * 1.5, b + Y * 1.6, 0.05 * T, 11, h);
+  iElipsoide(ro, rd, b + Y * 1.68, vec3(0.096, 0.122, 0.106) * T, 11, h);
+  iElipsoide(ro, rd, b - F * 0.018 + Y * 1.7, vec3(0.108, 0.118, 0.114) * T, 14, h);
+  if (hash(celda + 12.0) < 0.3) iElipsoide(ro, rd, b - F * 0.01 + Y * 1.775, vec3(0.115, 0.075, 0.12) * T, 19, h);
+  if (hash(celda + 13.0) < 0.45) capsula(ro, rd, b + L * 0.055 + Y * 1.52, b - L * 0.055 + Y * 1.52, 0.072 * T, 18, h);
+
+  float gesto = hash(celda + 7.7);
+  for (int i = -1; i <= 1; i += 2) {
+    vec3 lado = L * float(i);
+    vec3 hombro = b + lado * 0.22 * T * ancho + Y * 1.41;
+    if (i == 1 && gesto < 0.17) {
+      vec3 codo = hombro + F * 0.16 + lado * 0.07 + vec3(0.0, 0.04, 0.0);
+      vec3 mano = codo + F * 0.1 - lado * 0.08 + vec3(0.0, 0.31, 0.0);
+      capsula(ro, rd, hombro, codo, 0.058 * T, 10, h);
+      capsula(ro, rd, codo, mano, 0.042 * T, 10, h);
+      iCaja(ro, rd, 1.0 / rd, mano + vec3(-0.042, 0.02, -0.008), mano + vec3(0.042, 0.19, 0.008), 15, h);
+    } else {
+      vec3 codo = hombro + lado * 0.05 - Y * 0.29;
+      capsula(ro, rd, hombro, codo, 0.056 * T, 10, h);
+      capsula(ro, rd, codo, codo + F * 0.04 - Y * 0.27, 0.042 * T, 10, h);
+    }
+  }
+  if (h.t < antes) h.id = hash(celda + 1.9);
+}
+
+#define CELDA 0.92
 void iGente(vec3 ro, vec3 rd, inout Hit h, float instante) {
-  vec3 lo = vec3(-24.0, 0.0, 1.8), hi = vec3(19.0, 2.05, 33.0);
+  vec3 lo = vec3(-24.0, 0.0, 1.8), hi = vec3(19.0, 2.35, 33.0);
   vec3 ird = 1.0 / rd;
   vec3 a = (lo - ro) * ird, b = (hi - ro) * ird;
   vec3 n = min(a, b), m = max(a, b);
@@ -167,26 +245,18 @@ void iGente(vec3 ro, vec3 rd, inout Hit h, float instante) {
   vec2 paso = sign(rd.xz);
   vec2 delta = abs(CELDA / rd.xz);
   vec2 sig = t0 + ((celda + max(paso, 0.0)) * CELDA - p) / rd.xz;
-  float tEntra = t0;
-  for (int i = 0; i < 90; i++) {
-    float presente = hash(celda + 3.7);
-    vec2 centro = (celda + 0.5 + (vec2(hash(celda), hash(celda + 11.3)) - 0.5) * 0.45) * CELDA;
-    float densidad = 0.34 + 0.46 * smoothstep(22.0, 7.0, centro.y);
-    if (presente < densidad && distance(centro, uPos.xz) > 7.0 && distance(centro, vec2(${f(ARBOL.x)},${f(ARBOL.z)})) > 3.2) {
-      float talla = 0.9 + 0.18 * hash(celda + 5.1);
-      centro.x += (hash(celda + 8.0) - 0.5) * 0.5 * instante;
-      float antes = h.t;
-      iElipsoide(ro, rd, vec3(centro.x, 1.14, centro.y) * vec3(1, talla, 1), vec3(0.3, 0.45, 0.2) * talla, 10, h);
-      iElipsoide(ro, rd, vec3(centro.x, 1.7 * talla, centro.y), vec3(0.125, 0.15, 0.125) * talla, 11, h);
-      iCilindro(ro, rd, centro + vec2(-0.1, 0.0), 0.085, 0.0, 0.82 * talla, 10, h);
-      iCilindro(ro, rd, centro + vec2(0.1, 0.0), 0.085, 0.0, 0.82 * talla, 10, h);
-      if (h.t < antes) h.id = hash(celda + 1.9);
+  for (int i = 0; i < 100; i++) {
+    vec2 centro = (celda + 0.5 + (vec2(hash(celda), hash(celda + 11.3)) - 0.5) * 0.55) * CELDA;
+    float densidad = 0.36 + 0.44 * smoothstep(22.0, 7.0, centro.y);
+    if (hash(celda + 3.7) < densidad && distance(centro, uPos.xz) > 7.0
+        && distance(centro, vec2(${f(ARBOL.x)},${f(ARBOL.z)})) > 2.7) {
+      centro.x += (hash(celda + 8.0) - 0.5) * 0.14 * instante;
+      persona(ro, rd, centro, celda, h);
     }
     float tSale = min(sig.x, sig.y);
     if (h.t <= tSale || tSale >= t1) return;
     if (sig.x < sig.y) { sig.x += delta.x; celda.x += paso.x; }
     else { sig.y += delta.y; celda.y += paso.y; }
-    tEntra = tSale;
   }
 }
 
@@ -267,6 +337,27 @@ vec3 cielo(vec3 rd) {
 struct Superficie { vec3 color; vec3 n; float rugosidad; float metal; vec3 emision; float espejo; vec3 p; };
 
 float junta(float x, float ancho) { return smoothstep(0.0, ancho, min(fract(x), 1.0 - fract(x))); }
+
+vec3 relieve(vec2 q, vec3 n, float fuerza, float escala) {
+  const float e = 0.015;
+  float a = fbm(q * escala);
+  float b = fbm((q + vec2(e, 0.0)) * escala);
+  float c = fbm((q + vec2(0.0, e)) * escala);
+  vec3 t = abs(n.x) > 0.5 ? vec3(0, 0, 1) : vec3(1, 0, 0);
+  vec3 u = abs(n.y) > 0.5 ? vec3(0, 0, 1) : vec3(0, 1, 0);
+  return normalize(n - (t * (b - a) + u * (c - a)) / e * fuerza);
+}
+
+float mugre(vec3 p) {
+  float m = 0.0;
+  float cornisas[5] = float[5](4.42, 8.68, 13.9, 16.1, 21.7);
+  for (int i = 0; i < 5; i++) {
+    float bajo = cornisas[i] - p.y;
+    if (bajo > 0.0) m += exp(-bajo * 1.7) * smoothstep(0.3, 0.85, fbm(vec2(p.x * 5.0 + float(i) * 7.0, p.y * 0.5)));
+  }
+  float zocalo = exp(-p.y * 2.2) * fbm(p.xy * 4.0);
+  return 1.0 - clamp(m * 0.5 + zocalo * 0.6, 0.0, 0.6);
+}
 
 vec3 silleria(vec2 p, vec3 base) {
   float fila = floor(p.y / 0.48);
@@ -400,6 +491,30 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
     vec3 tono = edificio < 0.4 ? vec3(0.36, 0.24, 0.13) : edificio < 0.7 ? vec3(0.3, 0.14, 0.08) : vec3(0.44, 0.38, 0.28);
     s.color = tono * (0.75 + 0.5 * fbm(q * 3.0));
     ventanaLateral(p, s);
+  } else if (h.mat == 14) {
+    float t = fract(h.id * 7.3);
+    s.color = t < 0.5 ? vec3(0.012, 0.008, 0.006) : t < 0.8 ? vec3(0.05, 0.028, 0.012) : t < 0.92 ? vec3(0.22, 0.15, 0.07) : vec3(0.18);
+    s.color *= 0.6 + 0.8 * ruido(p.xy * 90.0);
+    s.rugosidad = 0.5;
+  } else if (h.mat == 15) {
+    float imagen = smoothstep(0.02, 0.0, abs(fract(p.x * 11.0) - 0.5) - 0.12);
+    s.color = vec3(0.01);
+    s.emision = mix(vec3(0.16, 0.26, 0.55), vec3(1.0, 0.72, 0.38), imagen) * 1.15;
+  } else if (h.mat == 16) {
+    float caida = 8.35 - p.y;
+    s.n = normalize(vec3(sin(p.x * 14.0 + p.y * 2.0) * 0.6, 0.15, 1.0));
+    if (p.x > 0.0) s.color = caida > 0.45 && caida < 1.3 ? vec3(0.75, 0.46, 0.015) : vec3(0.36, 0.012, 0.01);
+    else {
+      vec2 estrella = fract(vec2(p.x, p.y) * vec2(3.4, 2.6)) - 0.5;
+      s.color = mix(vec3(0.33, 0.012, 0.02), vec3(0.7), step(length(estrella), 0.11) * step(abs(caida - 0.8), 0.35));
+    }
+    s.rugosidad = 0.6;
+  } else if (h.mat == 17 || h.mat == 18 || h.mat == 19) {
+    float t = fract(h.id * (h.mat == 17 ? 3.1 : h.mat == 18 ? 5.7 : 9.9));
+    vec3 prenda = t < 0.45 ? vec3(0.012, 0.013, 0.02) : t < 0.65 ? vec3(0.025, 0.045, 0.085) : t < 0.8 ? vec3(0.11, 0.02, 0.018)
+      : t < 0.9 ? vec3(0.19, 0.14, 0.09) : vec3(0.3, 0.29, 0.27);
+    s.color = (h.mat == 17 ? prenda * 0.6 : prenda) * (0.7 + 0.6 * ruido(p.xy * 60.0));
+    s.rugosidad = 0.9;
   } else if (h.mat == 8) {
     float borde = min(p.y - 14.6, (17.05 - abs(p.x) * 0.462 - p.y) * 0.9);
     s.color = silleria(q, borde < 0.32 ? piedra * 1.15 : piedra * 0.82);
@@ -431,7 +546,9 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
     float t = h.id;
     s.color = t < 0.45 ? vec3(0.012, 0.012, 0.017) : t < 0.65 ? vec3(0.03, 0.045, 0.1) : t < 0.75 ? vec3(0.2, 0.018, 0.012)
       : t < 0.88 ? vec3(0.09, 0.06, 0.04) : vec3(0.28, 0.25, 0.22);
-    s.color *= 0.7 + 0.6 * ruido(p.xy * 14.0);
+    float pliegue = fbm(vec2(p.x * 16.0 + h.id * 30.0, p.y * 7.0));
+    s.color *= (0.6 + 0.8 * pliegue) * (0.85 + 0.3 * ruido(p.xy * 70.0));
+    s.n = relieve(p.xy, s.n, 0.012, 14.0);
     s.rugosidad = 0.85;
   } else if (h.mat == 11) {
     s.color = h.id < 0.5 ? vec3(0.32, 0.16, 0.09) : vec3(0.05, 0.03, 0.02);
@@ -449,6 +566,10 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
     s.n = normalize(vec3((fbm(g * 5.0) - 0.47) * 0.06 * (1.0 - charco), 1.0, (fbm(g * 5.0 + 30.0) - 0.47) * 0.06 * (1.0 - charco)));
   } else if (h.mat == 13) {
     s.emision = vec3(1.0, 0.56, 0.2) * 3.2;
+  }
+  if ((h.mat == ${MAT.muro} || h.mat == ${MAT.zocalo} || h.mat == ${MAT.piedra} || h.mat == 8) && s.espejo == 0.0) {
+    s.color *= mugre(p);
+    s.n = relieve(q, s.n, h.mat == ${MAT.muro} ? 0.004 : 0.007, h.mat == ${MAT.muro} ? 9.0 : 6.0);
   }
   return s;
 }
@@ -491,12 +612,19 @@ vec3 sombrea(Superficie s, vec3 rd, float instante) {
     oclusion = 0.45 + 0.55 * smoothstep(0.0, 0.9, bajoCornisa);
   }
   if (s.p.y < 0.5) oclusion *= 0.5 + s.p.y;
-  return s.emision + s.color * ambiente * oclusion + luzDirecta(s, rd, instante);
+  return s.emision + s.color * ambiente * oclusion * 0.4 + luzDirecta(s, rd, instante);
+}
+
+vec3 haciaElHemisferio(vec3 n) {
+  float a = azar() * 6.28318, r2 = azar();
+  vec3 t = normalize(cross(abs(n.y) > 0.9 ? vec3(1, 0, 0) : vec3(0, 1, 0), n));
+  vec3 u = cross(n, t);
+  return normalize((t * cos(a) + u * sin(a)) * sqrt(r2) + n * sqrt(1.0 - r2));
 }
 
 vec3 bruma(vec3 ro, vec3 rd, float tMax) {
   vec3 suma = vec3(0);
-  for (int i = 0; i < NL - 1; i++) {
+  for (int i = 0; i < NL - 4; i++) {
     if (LK[i] >= 0.0) continue;
     vec3 o = ro - LP[i];
     float b = dot(o, rd);
@@ -510,9 +638,12 @@ vec3 bruma(vec3 ro, vec3 rd, float tMax) {
 void main() {
   semilla = uint(gl_FragCoord.x) * 1973u + uint(gl_FragCoord.y) * 9277u + uint(uMuestra) * 26699u + uint(uFrame) * 7919u;
   azar();
-  vec2 uv = (gl_FragCoord.xy + vec2(azar(), azar()) - 0.5) / uRes * 2.0 - 1.0;
+  vec2 reparto = vec2(hash(gl_FragCoord.xy), hash(gl_FragCoord.xy + 71.0));
+  vec2 salto = fract(reparto + uMuestra * vec2(0.7548777, 0.5698403));
+  vec2 uv = (gl_FragCoord.xy + salto - 0.5) / uRes * 2.0 - 1.0;
   vec3 dir = uFrente + uDer * uv.x * uTan * uRes.x / uRes.y + uArr * (uv.y + uSubida * 2.0) * uTan;
-  float a = azar() * 6.28318, r = sqrt(azar()) * uApertura;
+  vec2 lente = fract(reparto.yx + uMuestra * vec2(0.5698403, 0.7548777) + vec2(azar(), azar()) * 0.05);
+  float a = lente.x * 6.28318, r = sqrt(lente.y) * uApertura;
   vec3 ro = uPos + uDer * cos(a) * r + uArr * sin(a) * r;
   vec3 rd = normalize(uPos + dir * uFoco - ro);
   float instante = azar() - 0.5;
@@ -524,6 +655,17 @@ void main() {
   } else {
     Superficie s = material(h, ro, rd);
     col = sombrea(s, rd, instante);
+    if (s.metal < 0.5 && h.mat != 9 && h.mat != 13 && h.mat != 15) {
+      vec3 origen = s.p + h.n * 0.015;
+      vec3 d = haciaElHemisferio(s.n);
+      Hit hr = traza(origen, d, 45.0, instante);
+      vec3 llega = cielo(d);
+      if (hr.mat != 0) {
+        Superficie otra = material(hr, origen, d);
+        llega = otra.emision * 0.6 + luzDirecta(otra, d, instante);
+      }
+      col += s.color * min(llega, vec3(3.0)) * 1.1;
+    }
     if (s.espejo > 0.0) {
       vec3 dr = reflect(rd, s.n);
       dr = normalize(dr + (vec3(azar(), azar(), azar()) - 0.5) * s.rugosidad * vec3(0.5, 1.6, 0.5));
