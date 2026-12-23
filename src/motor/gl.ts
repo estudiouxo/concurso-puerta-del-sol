@@ -70,7 +70,7 @@ export const crearRevelador = (gl: WebGL2RenderingContext) => {
     difumina(a, b, [0, 1.3 / a.alto], 1, 0);
   };
 
-  return (escena: WebGLProgram, frame: number, muestras: number) => {
+  return (escena: WebGLProgram, frame: number, muestras: number, exposicion = 1) => {
     gl.useProgram(escena);
     gl.bindFramebuffer(gl.FRAMEBUFFER, acumulado.marco);
     gl.viewport(0, 0, ancho, alto);
@@ -107,6 +107,7 @@ export const crearRevelador = (gl: WebGL2RenderingContext) => {
     gl.uniform2f(u(revelado, 'uRes'), ancho, alto);
     gl.uniform1f(u(revelado, 'uMuestras'), muestras);
     gl.uniform1f(u(revelado, 'uFrame'), frame);
+    gl.uniform1f(u(revelado, 'uExposicion'), exposicion);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, ancho, alto);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

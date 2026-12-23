@@ -98,6 +98,21 @@ export const GRUPOS: {cajas: Caja[]; cilindros: Cilindro[]; elipsoides: Elipsoid
   },
 ];
 
+// Manzanas de detrás: solo asoman cuando la cámara llega desde arriba.
+const manzanas = (z0: number, z1: number) =>
+  Array.from({length: 9}, (_, i) => {
+    const x = -74 + i * 17;
+    const alto = 9 + ((i * 7 + Math.abs(z0)) % 8);
+    return [
+      caja(x, x + 13.5, 0, alto, z0, z1, MAT.lateral),
+      caja(x - 0.3, x + 13.8, alto, alto + 0.4, z0 - 0.3, z1 + 0.3, MAT.teja),
+    ];
+  }).flat();
+
+for (const [z0, z1] of [[-30, -16], [-62, -44], [-104, -80]]) {
+  GRUPOS.push({cajas: manzanas(z0, z1), cilindros: [], elipsoides: []});
+}
+
 export const FAROLAS: [number, number][] = [
   [-7, 7],
   [7.5, 6],

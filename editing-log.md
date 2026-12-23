@@ -12,3 +12,6 @@
 - Auditoría de la plaza realista: el árbol competía con el reloj, reloj pequeño y descentrado, farolas y gorros distraían, cielo violáceo. Corregido; segunda pasada: apto como plano general. Unos 90 s por imagen a 1080×1920 en este equipo.
 - El autor pide calidad de fotografía. Gente articulada con móviles, banderas, dentículos, piedra envejecida, un rebote de luz y revelado de cámara (profundidad de campo, halo, viñeta, grano). 72 muestras: unos 2 min 40 s por imagen de principio a fin.
 - Primera prueba en movimiento (2 s de grúa hacia la torre): el sombreador se compila una vez y cada fotograma a media resolución tarda poco más de un segundo.
+- El autor pide la máxima calidad: banderas de tela, gente variada y en movimiento, calle y fachada sucias. Duración ampliada a 25 s.
+- Parte aérea con el mapa nocturno de la NASA y Madrid levantada desde OpenStreetMap. Fallos corregidos tras mirarla: anillo quemado sobre Madrid, edificios redondeados y vacío detrás de la Casa de Correos.
+- Recorrido por la plaza, primer plano del reloj, fuegos, confeti y «Feliz 2027».

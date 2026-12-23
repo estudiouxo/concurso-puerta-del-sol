@@ -1,4 +1,4 @@
-import {color, fuente, lienzo, seguro} from '../theme';
+import {color, fuente, seguro} from '../theme';
 import {CAMPANADAS} from '../guion';
 
 const UVA = 44;
@@ -39,24 +39,5 @@ export const Uvas = ({encendidas, escala}: {encendidas: number; escala?: string}
       })}
     </div>
     {escala ? <div style={{fontVariantNumeric: 'tabular-nums'}}>{escala}</div> : null}
-  </div>
-);
-
-export const Titulo = ({texto}: {texto: string}) => (
-  <div
-    style={{
-      position: 'absolute',
-      top: 1185,
-      left: 0,
-      width: lienzo.ancho,
-      textAlign: 'center',
-      fontFamily: fuente.familia,
-      fontWeight: 700,
-      fontSize: fuente.titulo,
-      color: color.crema,
-      textShadow: `0 0 36px ${color.noche}, 0 4px 18px ${color.noche}`,
-    }}
-  >
-    {texto}
   </div>
 );

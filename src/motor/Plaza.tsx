@@ -2,10 +2,13 @@ import {useEffect, useRef, useState} from 'react';
 import {AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame, useVideoConfig} from 'remotion';
 import {esfera} from '../escenas/texturas';
 import {useFuentes} from '../fuentes';
-import {avance, type Vista} from './camara';
+import {frameDeCampanada} from '../guion';
+import {ambiente, camaraPlaza} from './camara';
 import {CAMARA} from './escena';
 import {crearRevelador, programa} from './gl';
 import {plaza} from './plaza.glsl';
+
+const OBTURADOR = 0.55;
 
 const preparar = (gl: WebGL2RenderingContext) => {
   const revela = crearRevelador(gl);
@@ -18,7 +21,11 @@ const preparar = (gl: WebGL2RenderingContext) => {
   gl.generateMipmap(gl.TEXTURE_2D);
   const u = (n: string) => gl.getUniformLocation(escena, n);
 
-  return (vista: Vista, frame: number, segundos: number, muestras: number) => {
+  // fija: la imagen aprobada, sin movimiento de cámara y con el reloj en las doce.
+  return (frame: number, segundos: number, muestras: number, fija: boolean) => {
+    const vista = fija ? CAMARA : camaraPlaza(frame - OBTURADOR / 2);
+    const despues = fija ? CAMARA : camaraPlaza(frame + OBTURADOR / 2);
+    const {minutos, fiesta, fuegos, exposicion} = fija ? {minutos: 0, fiesta: 0, fuegos: -1, exposicion: 1} : ambiente(frame);
     const [px, py, pz] = vista.pos;
     const [mx, , mz] = vista.mira;
     const lejos = Math.hypot(mx - px, mz - pz);
@@ -28,7 +35,11 @@ const preparar = (gl: WebGL2RenderingContext) => {
     gl.uniform2f(u('uRes'), gl.canvas.width, gl.canvas.height);
     gl.uniform1f(u('uFrame'), frame);
     gl.uniform1f(u('uTiempo'), segundos);
+    gl.uniform1f(u('uFiesta'), fiesta);
+    gl.uniform1f(u('uFuegos'), fuegos);
+    gl.uniform1f(u('uMinutos'), minutos);
     gl.uniform3f(u('uPos'), px, py, pz);
+    gl.uniform3f(u('uPos2'), ...despues.pos);
     gl.uniform3f(u('uDer'), -frente[2], 0, frente[0]);
     gl.uniform3f(u('uArr'), 0, 1, 0);
     gl.uniform3f(u('uFrente'), ...frente);
@@ -36,7 +47,7 @@ const preparar = (gl: WebGL2RenderingContext) => {
     gl.uniform1f(u('uSubida'), vista.subida);
     gl.uniform1f(u('uFoco'), lejos);
     gl.uniform1f(u('uApertura'), vista.apertura);
-    revela(escena, frame, muestras);
+    revela(escena, frame, muestras, exposicion);
     if (gl.isContextLost()) throw new Error('La gráfica se ha reiniciado a mitad del dibujo');
   };
 };
@@ -61,7 +72,8 @@ export const Plaza = ({escala = 1, muestras = 48}: {escala?: number; muestras?: 
         dibuja = preparar(canvas.getContext('webgl2', {preserveDrawingBuffer: true, antialias: false})!);
         preparados.set(canvas, dibuja);
       }
-      dibuja(durationInFrames > 1 ? avance(frame, durationInFrames) : CAMARA, frame, frame / fps, muestras);
+      const fija = durationInFrames === 1;
+      dibuja(fija ? frameDeCampanada(12) : frame, fija ? 0 : frame / fps, muestras, fija);
       continueRender(espera);
       continueRender(primera);
     } catch (e) {
@@ -71,12 +83,7 @@ export const Plaza = ({escala = 1, muestras = 48}: {escala?: number; muestras?: 
 
   return (
     <AbsoluteFill>
-      <canvas
-        ref={lienzo}
-        width={Math.round(width * escala)}
-        height={Math.round(height * escala)}
-        style={{width, height}}
-      />
+      <canvas ref={lienzo} width={Math.round(width * escala)} height={Math.round(height * escala)} style={{width, height}} />
     </AbsoluteFill>
   );
 };

@@ -6,7 +6,7 @@ Entrega: viernes 25 de diciembre de 2026 a las 19:00 de España. Hay que subir e
 
 ## Formato
 
-1080x1920, 30 fps, 20 s exactos (600 frames), MP4 H.264.
+1080x1920, 30 fps, 25 s (750 frames), MP4 H.264.
 
 ## Reglas
 

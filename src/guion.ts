@@ -1,9 +1,9 @@
 export const FPS = 30;
-export const DURACION = 600;
+export const DURACION = 750;
 export const CAMPANADAS = 12;
 
-const PRIMERA = 90;
-const INTERVALO = 36;
+const PRIMERA = 105;
+const INTERVALO = 45;
 
 export const frameDeCampanada = (n: number) => PRIMERA + INTERVALO * (n - 1);
 

@@ -8,24 +8,26 @@ La referencia termina mirando al suelo, en la placa del kilómetro cero. Esta pi
 
 ## Guion
 
+Duración: 25 s (750 frames). Las bases no fijan ninguna.
+
 | Frames | Segundos | Golpe | Qué se ve |
 |---|---|---|---|
-| 0–89 | 0,0–3,0 | Cuartos | La Tierra de noche, casi quieta |
-| 90 | 3,0 | 1 | Planeta |
-| 126 | 4,2 | 2 | Europa |
-| 162 | 5,4 | 3 | Península |
-| 198 | 6,6 | 4 | Madrid encendido |
-| 234 | 7,8 | 5 | Barrios |
-| 270 | 9,0 | 6 | Tejados |
-| 306 | 10,2 | 7 | Gran Vía |
-| 342 | 11,4 | 8 | Giro |
-| 378 | 12,6 | 9 | Puerta del Sol |
-| 414 | 13,8 | 10 | La gente con sus uvas |
-| 450 | 15,0 | 11 | La torre |
-| 486 | 16,2 | 12 | Las dos agujas en las doce |
-| 487–599 | 16,2–20,0 | | Estalla la luz y aparece «Feliz 2027» |
+| 0–104 | 0,0–3,5 | Cuartos | La Tierra de noche, girando despacio |
+| 105 | 3,5 | 1 | Planeta |
+| 150 | 5,0 | 2 | Europa |
+| 195 | 6,5 | 3 | Península |
+| 240 | 8,0 | 4 | Madrid encendido |
+| 285 | 9,5 | 5 | Red de calles |
+| 330 | 11,0 | 6 | Barrios en tres dimensiones |
+| 375 | 12,5 | 7 | Tejados |
+| 420 | 14,0 | 8 | Golpe de luz y llegada a la plaza desde arriba |
+| 465 | 15,5 | 9 | La plaza y la gente |
+| 510 | 17,0 | 10 | Las banderas, más cerca |
+| 555 | 18,5 | 11 | La torre |
+| 600 | 20,0 | 12 | Las agujas en las doce: fuegos y confeti |
+| 614–749 | 20,5–25,0 | | «Feliz 2027» |
 
-Las campanadas reales suenan cada 3 s. Aquí van cada 1,2 s para que quepan.
+Las campanadas reales suenan cada 3 s. Aquí van cada 1,5 s para que quepan.
 
 ## Color
 

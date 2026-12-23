@@ -1,6 +1,6 @@
 # Las doce campanadas
 
-Vídeo vertical de 20 s animado por código para el concurso Motion Claude Code: una caída continua desde el espacio hasta el reloj de la Puerta del Sol, al ritmo de las campanadas de Nochevieja.
+Vídeo vertical de 25 s animado por código para el concurso Motion Claude Code: una caída continua desde el espacio hasta el reloj de la Puerta del Sol, al ritmo de las campanadas de Nochevieja.
 
 **Estado:** en producción.
 

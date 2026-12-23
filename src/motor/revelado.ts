@@ -27,7 +27,7 @@ export const REVELADO = `#version 300 es
 precision highp float;
 uniform sampler2D uImagen, uHaloCorto, uHaloLargo;
 uniform vec2 uRes;
-uniform float uMuestras, uFrame;
+uniform float uMuestras, uFrame, uExposicion;
 out vec4 salida;
 
 float hash(vec2 p) {
@@ -53,7 +53,7 @@ void main() {
   c.b *= luz(uv - borde).b / max(luz(uv).b, 1e-4);
   vec3 cerca = texture(uHaloCorto, uv).rgb;
   c = max(c, 0.0) + cerca * vec3(0.2, 0.1, 0.06) + texture(uHaloLargo, uv).rgb * 0.13;
-  c *= 1.14;
+  c *= 1.14 * uExposicion;
   vec2 v = (uv - 0.5) * vec2(0.8, 1.0);
   c *= pow(1.0 / (1.0 + dot(v, v) * 0.55), 2.0);
   c = pow(aces(c), vec3(1.0 / 2.2));
