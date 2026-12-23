@@ -233,7 +233,7 @@ void iCalle(vec3 ro, vec3 rd, inout Hit h) {
       h.mat = ${MAT.calle};
     }
   }
-  if (rd.y < -1e-5) {
+  if (rd.y < -1e-5 && ro.y > 15.0) {
     for (int i = 0; i < ${ALTOS.length}; i++) {
       float t = (ALTOS[i] - ro.y) / rd.y;
       if (t < 0.001 || t >= h.t) continue;
@@ -455,11 +455,11 @@ Hit traza(vec3 ro, vec3 rd, float tMax, float instante, bool conGente) {
   grupo2(ro, rd, ird, h);
 ${GRUPOS.slice(3).map((_, i) => `  grupo${i + 3}(ro, rd, ird, h);`).join('\n')}
   iPlanos(ro, rd, h);
-  iBanderas(ro, rd, h);
+  if (tocaCaja(ro, ird, vec3(-2.1, 6.2, 1.3), vec3(2.1, 8.9, 2.7), h.t)) iBanderas(ro, rd, h);
   iBalcones(ro, rd, h);
   iCalle(ro, rd, h);
   iManzanas(ro, rd, ird, h);
-  if (ro.z > 30.0 || rd.z > 0.0) {
+  if (tocaCaja(ro, ird, vec3(CX - CM, 4.5, CZ0), vec3(CX + CM, 5.3, CZ1), h.t)) {
     for (int l = 0; l < ${CALLE.lotes}; l++) {
       vec3 c = vec3(CX + (l % 2 == 1 ? CM - 0.55 : 0.55 - CM), 4.9, CZ0 + (float(l) + 0.5) * CLOTE);
       iElipsoide(ro, rd, c, vec3(0.2, 0.3, 0.2), 13, h);
@@ -954,6 +954,8 @@ vec3 luzDirecta(Superficie s, vec3 rd, float instante) {
   for (int i = 0; i < NL; i++) {
     vec3 l = LP[i] - s.p;
     float d2 = dot(l, l);
+    // Una luz lejana y débil no cambia nada y cuesta lo mismo que una cercana.
+    if (d2 > 3600.0 && LC[i].r < 120.0) continue;
     l /= sqrt(d2);
     float ndl = dot(s.n, l);
     if (ndl <= 0.0) continue;
@@ -971,7 +973,7 @@ vec3 luzDirecta(Superficie s, vec3 rd, float instante) {
   vec3 l = punto - s.p;
   float d = length(l);
   vec3 origen = s.p + s.n * 0.012;
-  if (traza(origen, l / d, d - 0.35, instante, true).mat != 0) return vec3(0);
+  if (traza(origen, l / d, d - 0.35, instante, s.p.y < 2.6).mat != 0) return vec3(0);
   return elegida * suma / pesoElegido;
 }
 
@@ -1028,7 +1030,7 @@ void main() {
   } else {
     Superficie s = material(h, ro, rd);
     col = sombrea(s, rd, instante);
-    if (s.metal < 0.5 && h.mat != 9 && h.mat != 13 && h.mat != 15) {
+    if (s.metal < 0.5 && h.mat != 9 && h.mat != 13 && h.mat != 15 && azar() < 0.5) {
       vec3 origen = s.p + h.n * 0.015;
       vec3 d = haciaElHemisferio(s.n);
       Hit hr = traza(origen, d, 45.0, instante, false);
@@ -1037,14 +1039,14 @@ void main() {
         Superficie otra = material(hr, origen, d);
         llega = otra.emision * 0.6 + luzDirecta(otra, d, instante);
       }
-      col += s.color * min(llega, vec3(3.0)) * 1.1;
+      col += s.color * min(llega, vec3(3.0)) * 2.2;
     }
     if (s.espejo > 0.0) {
       vec3 dr = reflect(rd, s.n);
       dr = normalize(dr + (vec3(azar(), azar(), azar()) - 0.5) * s.rugosidad * vec3(0.5, 1.6, 0.5));
       if (dot(dr, h.n) > 0.0 || h.mat == 9) {
         vec3 origen = s.p + h.n * 0.015;
-        Hit h2 = traza(origen, dr, 300.0, instante, true);
+        Hit h2 = traza(origen, dr, 300.0, instante, h.mat == 12);
         vec3 reflejo = h2.mat == 0 ? cielo(dr) : sombrea(material(h2, origen, dr), dr, instante);
         reflejo += arbol(origen, dr, h2.t) + adornos(origen, dr, h2.t);
         float fresnel = s.espejo * mix(0.35, 1.0, pow(1.0 - max(dot(-rd, s.n), 0.0), 4.0));
