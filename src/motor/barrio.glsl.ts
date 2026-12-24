@@ -1,7 +1,11 @@
 import {CALLE, GRAN_VIA} from './escena';
 import {MITAD_CENTRO, MITAD_REGION} from './mapas';
 
-/** Madrid desde OpenStreetMap. Quien lo incluya define antes hash, ruido, fbm, uTiempo y `ocupado`, que vacía el mapa donde ya hay geometría propia. */
+/**
+ * Madrid desde OpenStreetMap. Quien lo incluya define antes hash, ruido, fbm, uTiempo y `ocupado`, que vacía el mapa donde
+ * ya hay geometría propia. La Gran Vía con su tráfico solo entra si define TRAFICO: en la escena de cerca queda a la espalda
+ * y con ella el programa no cabe en la pila de la gráfica.
+ */
 export const barrio = () => `
 uniform sampler2D uRegion, uCentro;
 #define MITR ${MITAD_REGION.toFixed(1)}
@@ -12,7 +16,13 @@ const vec3 CALIDA = vec3(1.0, 0.74, 0.44);
 #define GVZ ${(-GRAN_VIA.z).toFixed(1)}
 #define GVM ${GRAN_VIA.mitad.toFixed(1)}
 #define MX ${(-CALLE.x).toFixed(1)}
+#ifdef TRAFICO
+#define PASOS 420
+#else
+#define PASOS 260
+#endif
 
+#ifdef TRAFICO
 struct Rodante { float s; float lado; float largo; float alto; float tipo; float carril; };
 
 // Cuatro carriles, dos por sentido. \`s\` mide desde el centro del vehículo hacia su morro.
@@ -49,6 +59,8 @@ vec2 peaton(vec2 p) {
 }
 
 
+#endif
+
 // Trama de calles inventada donde no llega el mapa real, para que la ciudad no acabe en un borde.
 float tramaCalles(vec2 p, float huella) {
   vec2 barrio = floor(p / 700.0);
@@ -80,14 +92,18 @@ float alturaMapa(vec2 p) {
   if (ocupado(p)) return 0.0;
   vec2 uc = p / (2.0 * MITC) + 0.5;
   float h = texelFetch(uCentro, clamp(ivec2(uc * 4096.0), ivec2(0), ivec2(4095)), 0).g * 64.0;
+#ifdef TRAFICO
   if (h > 4.0) return h;
   if (abs(p.y - GVZ) < 11.5) {
     Rodante v = trafico(p);
     if (dentro(v)) return v.alto;
   }
-  return peaton(p).x < 0.3 ? 1.74 : h;
+  if (peaton(p).x < 0.3) return 1.74;
+#endif
+  return h;
 }
 
+#ifdef TRAFICO
 // Carriles, paso de cebra, faros que alumbran por delante y estela roja por detrás.
 vec3 asfalto(vec3 c, vec2 p, float huella) {
   float dz = p.y - GVZ;
@@ -136,6 +152,8 @@ vec3 vehiculo(vec3 q, float huella) {
   return c;
 }
 
+#endif
+
 vec3 calleMapa(vec2 p, float huella) {
   vec2 uc = p / (2.0 * MITC) + 0.5;
   float lod = max(0.0, log2(huella / 1.07));
@@ -149,7 +167,9 @@ vec3 calleMapa(vec2 p, float huella) {
   float farola = smoothstep(max(1.3, huella), 0.0, length(p - centro));
   c += CALIDA * farola * step(0.2, via) * 6.0;
   c += SODIO * step(0.2, via) * exp(-length(p - centro) / 5.0) * 0.35;
+#ifdef TRAFICO
   if (abs(p.y - GVZ) < GVM && abs(p.x) < ${GRAN_VIA.hasta.toFixed(1)}) c = asfalto(c, p, huella);
+#endif
   float e = 4.0 / (2.0 * MITC);
   vec2 g = vec2(textureLod(uCentro, uc + vec2(e, 0), 2.0).r - textureLod(uCentro, uc - vec2(e, 0), 2.0).r,
                 textureLod(uCentro, uc + vec2(0, e), 2.0).r - textureLod(uCentro, uc - vec2(0, e), 2.0).r);
@@ -202,6 +222,9 @@ vec3 paredMapa(vec3 p, vec3 n, float tope, float huella) {
     if (p.y < 4.2) c += mix(CALIDA, vec3(0.8, 0.9, 1.0), hash(vec2(floor(u / 4.0), 3.0))) * step(0.12, fract(u / 4.0)) * 1.3;
   }
   if (p.y < 3.6) c += mix(CALIDA, vec3(0.7, 0.85, 1.0), hash(celda + 11.0)) * step(0.55, hash(vec2(celda.x, 1.0))) * step(0.1, f.x) * 0.9;
+  // Cada cara con su luz y la cornisa marcando el contorno: sin esto, en movimiento los bloques se quedan planos.
+  c *= abs(n.x) > abs(n.z) ? 1.3 : 0.6;
+  if (tope - p.y < 0.8) c = vec3(0.55, 0.42, 0.26) * (SODIO * 0.55 + vec3(0.1, 0.11, 0.17));
   return c;
 }
 
@@ -210,7 +233,7 @@ vec3 barriosMapa(vec3 ro, vec3 rd, float tSuelo, float angulo, out float tFinal)
   float t = rd.y < 0.0 ? max((48.0 - ro.y) / rd.y, 0.0) : 0.0;
   float antes = t;
   tFinal = tSuelo;
-  for (int i = 0; i < 420; i++) {
+  for (int i = 0; i < PASOS; i++) {
     vec3 p = ro + rd * t;
     if (t >= tSuelo) break;
     if (max(abs(p.x), abs(p.z)) < MITC && p.y < alturaMapa(p.xz)) {
@@ -223,6 +246,7 @@ vec3 barriosMapa(vec3 ro, vec3 rd, float tSuelo, float angulo, out float tFinal)
       tFinal = b;
       vec3 q = ro + rd * b;
       float h = alturaMapa(q.xz), huella = b * angulo;
+#ifdef TRAFICO
       if (h < 4.0 && h > 1.0 && textureLod(uCentro, q.xz / (2.0 * MITC) + 0.5, 0.0).g * 64.0 < 4.0) {
         if (abs(q.z - GVZ) < 11.5 && dentro(trafico(q.xz))) return vehiculo(q, huella);
         float k = peaton(q.xz).y;
@@ -230,6 +254,7 @@ vec3 barriosMapa(vec3 ro, vec3 rd, float tSuelo, float angulo, out float tFinal)
         vec3 ropa = k < 0.45 ? vec3(0.02, 0.022, 0.035) : k < 0.65 ? vec3(0.04, 0.07, 0.14) : k < 0.8 ? vec3(0.2, 0.025, 0.02) : vec3(0.26, 0.2, 0.13);
         return ropa * (SODIO * 1.5 + vec3(0.18, 0.2, 0.3));
       }
+#endif
       if (h - q.y < 0.5) {
         vec2 casa = floor(q.xz / 14.0);
         float tipo = hash(casa);
@@ -243,6 +268,12 @@ vec3 barriosMapa(vec3 ro, vec3 rd, float tSuelo, float angulo, out float tFinal)
         vec3 c = mix(teja * canal, vec3(0.2), trasto) * manchas * vec3(0.11, 0.115, 0.17);
         c += SODIO * textureLod(uCentro, q.xz / (2.0 * MITC) + 0.5, 3.0).r * 0.07 * teja * 6.0;
         c += CALIDA * pow(hash(floor(q.xz / 2.2)), 60.0) * 3.0;
+        // Pretil claro en el borde de cada tejado.
+        vec2 uc = q.xz / (2.0 * MITC) + 0.5;
+        float e = 1.1 / (2.0 * MITC);
+        float alrededor = min(min(textureLod(uCentro, uc + vec2(e, 0), 0.0).g, textureLod(uCentro, uc - vec2(e, 0), 0.0).g),
+                              min(textureLod(uCentro, uc + vec2(0, e), 0.0).g, textureLod(uCentro, uc - vec2(0, e), 0.0).g)) * 64.0;
+        if (h - alrededor > 2.5) c = vec3(0.5, 0.36, 0.22) * (SODIO * 0.3 + vec3(0.07, 0.08, 0.13));
         return c;
       }
       vec3 previo = ro + rd * a;
@@ -252,9 +283,13 @@ vec3 barriosMapa(vec3 ro, vec3 rd, float tSuelo, float angulo, out float tFinal)
       return paredMapa(q, n, h, huella);
     }
     antes = t;
+#ifdef TRAFICO
     // A ras de calle los pasos se acortan para no saltarse a la gente.
     vec3 sigue = ro + rd * t;
     t += sigue.y < 4.0 && sigue.z < -40.0 && sigue.z > GVZ - 16.0 && t < 260.0 ? 0.3 : clamp(t * 0.0016, 0.8, 4.0);
+#else
+    t += clamp(t * 0.0016, 0.8, 4.0);
+#endif
   }
   return calleMapa((ro + rd * tSuelo).xz, tSuelo * angulo);
 }

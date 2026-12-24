@@ -45,6 +45,7 @@ float fbm(vec2 p) {
 }
 
 bool ocupado(vec2 p) { return false; }
+#define TRAFICO
 ${barrio()}
 vec3 estrellas(vec3 rd) {
   vec2 e = vec2(atan(rd.x, -rd.z), asin(clamp(rd.y, -1.0, 1.0))) * 190.0;

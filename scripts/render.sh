@@ -15,7 +15,8 @@ for ((inicio = 0; inicio < total; inicio += tramo)); do
   for intento in 1 2 3; do
     rm -rf out/tramos/actual
     if npx remotion render src/index.ts Pieza out/tramos/actual --sequence --image-format=png --concurrency=1 \
-      --frames="$inicio-$fin" --timeout=1500000 --props='{"escala":1,"muestras":32}' >out/tramos/ultimo.log 2>&1 &&
+      --frames="$inicio-$fin" --timeout=1500000 --props='{"escala":1,"muestras":32}' --log=verbose >out/tramos/ultimo.log 2>&1 &&
+      ! grep -qE 'CONTEXT_LOST|Stack Overflow' out/tramos/ultimo.log &&
       # Si la gráfica se reinicia, Remotion acaba sin error y deja fotogramas en blanco, que pesan muy poco.
       [ -z "$(find out/tramos/actual -name '*.png' -size -200k)" ]; then
       # Remotion numera cada tramo con sus propias cifras: se renombra con cuatro para que ordenen.

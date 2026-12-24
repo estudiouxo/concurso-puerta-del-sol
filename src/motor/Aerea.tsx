@@ -1,11 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
-import {AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, cancelRender, continueRender, delayRender, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import {aerea} from './aerea.glsl';
 import {crearRevelador, programa, subirMapa} from './gl';
 import {cargarMapas, type Mapas} from './mapas';
 import {camaraAerea} from './viaje';
 
-const OBTURADOR = 0.6;
+// En el giro se cierra el obturador: con el barrido entero los edificios pierden el volumen.
+const obturador = (frame: number) => interpolate(frame, [346, 356, 380, 392], [0.6, 0.25, 0.25, 0.5], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 
 const preparar = (gl: WebGL2RenderingContext, mapas: Mapas) => {
   const revela = crearRevelador(gl);
@@ -28,7 +29,8 @@ const preparar = (gl: WebGL2RenderingContext, mapas: Mapas) => {
     gl.uniform1f(u('uFrame'), frame);
     gl.uniform1f(u('uTiempo'), segundos);
     gl.uniform1f(u('uTan'), 0.56);
-    [frame - OBTURADOR / 2, frame + OBTURADOR / 2].forEach((instante, i) => {
+    const abierto = obturador(frame);
+    [frame - abierto / 2, frame + abierto / 2].forEach((instante, i) => {
       const {pos, giro, subida} = camaraAerea(instante);
       gl.uniform4f(u(`uCam${i}`), ...pos, subida);
       gl.uniform2f(u(`uGiro${i}`), ...giro);

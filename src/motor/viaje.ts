@@ -40,10 +40,10 @@ const PASOS: [number, Pose][] = [
   [312, punto(620, 520, -392, 54, -84, 0.05)],
   [330, punto(235, 80, -362, 72, -90, 0.03)],
   [342, punto(130, 27, -362, 82, -90, 0.02)],
-  [354, punto(78, 20, -362, 85, -90, 0.02)],
+  [352, punto(84, 21, -362, 83, -93, 0.02)],
   // En el giro sube por encima de las cornisas y mira hacia abajo: así ve la calle que va a tomar.
-  [364, punto(32, 30, -362, 77, -102, 0.02)],
-  [371, punto(5, 39, -354, 66, -145, 0.02)],
+  [362, punto(40, 29, -362, 77, -114, 0.02)],
+  [371, punto(5, 39, -354, 68, -148, 0.02)],
 ];
 
 // Hermite por los pasos, con la velocidad de la órbita al entrar y la de la calle al salir.

@@ -501,8 +501,8 @@ ${FAROLAS.map(
   }`,
 ).join('\n')}
   if (conGente) {
-    iGente(ro, rd, h, instante, false);
-    iGente(ro, rd, h, instante, true);
+    // Una sola llamada en bucle: escrita dos veces, el programa se duplica y la gráfica se cae.
+    for (int pasada = 0; pasada < 2; pasada++) iGente(ro, rd, h, instante, pasada == 1);
   }
   return h;
 }
@@ -966,7 +966,7 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
     s.n = relieve(q, s.n, h.mat == ${MAT.muro} ? 0.004 : 0.007, h.mat == ${MAT.muro} ? 9.0 : 6.0);
   }
   // Vista desde lo alto, a la calle le falta el resplandor que sí tiene el mapa: sin esto se apaga al bajar.
-  if (p.z > CZ0 && abs(p.x - CX) < CM + 0.5) s.emision += s.color * vec3(1.0, 0.55, 0.2) * 1.3 * uVuelo * exp(-p.y / 14.0);
+  if (p.z > CZ0 && abs(p.x - CX) < CM + 0.5) s.emision += s.color * vec3(1.0, 0.55, 0.2) * 0.8 * uVuelo * exp(-p.y / 8.0);
   return s;
 }
 
