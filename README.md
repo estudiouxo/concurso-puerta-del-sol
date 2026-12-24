@@ -2,7 +2,7 @@
 
 Vídeo vertical de 25 s animado por código para el concurso Motion Claude Code: una caída continua desde el espacio hasta el reloj de la Puerta del Sol, al ritmo de las campanadas de Nochevieja.
 
-**Estado:** en producción.
+![Un fotograma por segundo del vídeo](previews/contactos.jpg)
 
 ## Instalación
 
