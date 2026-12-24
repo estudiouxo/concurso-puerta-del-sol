@@ -129,6 +129,34 @@ GRUPOS.push({
   cilindros: [],
   elipsoides: [],
 });
+type Planta = [x0: number, x1: number, z0: number, z1: number];
+
+// Suelo que la calle levanta con geometría propia: ahí el mapa se vacía para no dibujarlo dos veces.
+export const SOLARES: Planta[] = [
+  [-58, 62, -30, 62],
+  [izquierda - 14, derecha + 14, 62, CALLE.z0 + CALLE.lote * CALLE.lotes],
+];
+
+export const CALZADAS: Planta[] = [
+  [-36, 35, 0, CALLE.z0],
+  [izquierda, derecha, CALLE.z0, CALLE.z0 + CALLE.lote * CALLE.lotes],
+];
+
+// Los mismos edificios, con su altura, para que desde el aire estén donde luego se ven de cerca.
+export const PLANTAS: [...Planta, alto: number][] = [
+  [-20, 20, -8, 0, 15],
+  [-3.4, 3.4, -3, 0.6, 26],
+  [23, 34, 1, 13, 17],
+  [24, 35, 13.4, 27, 19.5],
+  [-36, -24.5, -6, 12, 17.5],
+  [-58, izquierda - 13, 48, 62, 18],
+  [derecha + 13, 62, 48, 62, 19],
+  ...ALTOS.map((alto, i): [...Planta, number] => {
+    const z = CALLE.z0 + Math.floor(i / 2) * CALLE.lote;
+    return i % 2 ? [derecha, derecha + 14, z, z + CALLE.lote - 0.3, alto] : [izquierda - 14, izquierda, z, z + CALLE.lote - 0.3, alto];
+  }),
+];
+
 // Bandas de manzanas [desde x, hasta x] que rodean la calle vista desde arriba.
 export const BANDAS: [number, number][] = [
   [-230, -196], [-184, -150], [-138, -110], [-98, -72], [-60, -32], [38, 64], [76, 102], [114, 148], [160, 205],

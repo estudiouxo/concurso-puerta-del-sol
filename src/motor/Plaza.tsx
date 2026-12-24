@@ -5,12 +5,13 @@ import {useFuentes} from '../fuentes';
 import {frameDeCampanada} from '../guion';
 import {ambiente, camaraPlaza} from './camara';
 import {CAMARA} from './escena';
-import {crearRevelador, programa} from './gl';
+import {crearRevelador, programa, subirMapa} from './gl';
+import {cargarMapas, type Mapas} from './mapas';
 import {plaza} from './plaza.glsl';
 
 const OBTURADOR = 0.55;
 
-const preparar = (gl: WebGL2RenderingContext) => {
+const preparar = (gl: WebGL2RenderingContext, mapas: Mapas) => {
   const revela = crearRevelador(gl);
   const escena = programa(gl, plaza());
   const reloj = gl.createTexture();
@@ -20,6 +21,11 @@ const preparar = (gl: WebGL2RenderingContext) => {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, esfera().image as HTMLCanvasElement);
   gl.generateMipmap(gl.TEXTURE_2D);
   const u = (n: string) => gl.getUniformLocation(escena, n);
+  gl.useProgram(escena);
+  subirMapa(gl, 6, mapas.region);
+  gl.uniform1i(u('uRegion'), 6);
+  subirMapa(gl, 7, mapas.centro);
+  gl.uniform1i(u('uCentro'), 7);
 
   // fija: la imagen aprobada, sin movimiento de cámara y con el reloj en las doce.
   return (frame: number, segundos: number, muestras: number, fija: boolean) => {
@@ -49,6 +55,10 @@ const preparar = (gl: WebGL2RenderingContext) => {
     gl.uniform1f(u('uTan'), vista.tanMedio);
     gl.uniform1f(u('uSubida'), vista.subida);
     gl.uniform1f(u('uFoco'), lejos);
+    // Mientras vuela por encima de los tejados, alrededor de la calle se ve el mismo mapa que en el viaje.
+    const vuelo = Math.min(1, Math.max(0, (py - 15) / 17));
+    gl.uniform1f(u('uVuelo'), vuelo * vuelo * (3 - 2 * vuelo));
+    gl.uniform1f(u('uDist'), vuelo > 0 ? py / Math.sin(Math.max(0.05, -vista.picado)) : 0);
     gl.uniform1f(u('uApertura'), vista.apertura);
     revela(escena, frame, muestras, exposicion);
     if (gl.isContextLost()) throw new Error('La gráfica se ha reiniciado a mitad del dibujo');
@@ -63,16 +73,21 @@ export const Plaza = ({escala = 1, muestras = 48}: {escala?: number; muestras?: 
   const frame = useCurrentFrame();
   const {width, height, fps, durationInFrames} = useVideoConfig();
   const listas = useFuentes();
+  const [mapas, setMapas] = useState<Mapas | null>(null);
   const [primera] = useState(() => delayRender('Preparando la plaza', {timeoutInMilliseconds: 1_200_000}));
 
   useEffect(() => {
-    if (!listas) return;
+    cargarMapas().then(setMapas).catch(cancelRender);
+  }, []);
+
+  useEffect(() => {
+    if (!listas || !mapas) return;
     const espera = delayRender('Calculando la luz', {timeoutInMilliseconds: 1_200_000});
     try {
       const canvas = lienzo.current!;
       let dibuja = preparados.get(canvas);
       if (!dibuja) {
-        dibuja = preparar(canvas.getContext('webgl2', {preserveDrawingBuffer: true, antialias: false})!);
+        dibuja = preparar(canvas.getContext('webgl2', {preserveDrawingBuffer: true, antialias: false})!, mapas);
         preparados.set(canvas, dibuja);
       }
       const fija = durationInFrames === 1;
@@ -82,7 +97,7 @@ export const Plaza = ({escala = 1, muestras = 48}: {escala?: number; muestras?: 
     } catch (e) {
       cancelRender(e);
     }
-  }, [listas, frame, muestras, fps, durationInFrames, primera]);
+  }, [listas, mapas, frame, muestras, fps, durationInFrames, primera]);
 
   return (
     <AbsoluteFill>

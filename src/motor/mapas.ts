@@ -1,4 +1,5 @@
 import {staticFile} from 'remotion';
+import {CALZADAS, PLANTAS, SOLARES} from './escena';
 
 type Via = {tags?: Record<string, string>; geometry?: {lat: number; lon: number}[]};
 
@@ -65,12 +66,28 @@ const rasteriza = (vias: Via[], mitad: number) => {
   return calles.canvas;
 };
 
+// Coloca en el mapa la calle y la plaza tal como las construye la escena de cerca (su norte es el +z).
+const obra = (centro: HTMLCanvasElement) => {
+  const ctx = centro.getContext('2d')!;
+  const escala = LADO / (MITAD_CENTRO * 2);
+  const pinta = ([x0, x1, z0, z1]: readonly number[], color: string) => {
+    ctx.fillStyle = color;
+    ctx.fillRect((MITAD_CENTRO - x1) * escala, (MITAD_CENTRO - z1) * escala, (x1 - x0) * escala, (z1 - z0) * escala);
+  };
+  ctx.globalCompositeOperation = 'source-over';
+  SOLARES.forEach((s) => pinta(s, '#000'));
+  // Por debajo de 115 de rojo el mapa no pone coches: es una calle peatonal.
+  CALZADAS.forEach((c) => pinta(c, 'rgb(100,0,0)'));
+  PLANTAS.forEach((p) => pinta(p, `rgb(0,${Math.round((p[4] / ALTURA_MAXIMA) * 255)},0)`));
+  return centro;
+};
+
 const lee = (ruta: string) => fetch(staticFile(ruta)).then((r) => {
   if (!r.ok) throw new Error(`No se ha podido leer ${ruta}`);
   return r;
 });
 
-export const cargarMapas = async () => {
+const leerMapas = async () => {
   const [vias, centro, foto] = await Promise.all([
     lee('osm/vias.json').then((r) => r.json()),
     lee('osm/centro.json').then((r) => r.json()),
@@ -81,8 +98,11 @@ export const cargarMapas = async () => {
     // Recorte de 15° O a 15° E y de 30° a 55° N, a la resolución original.
     europa: await createImageBitmap(foto, 6188, 1312, 1125, 938, {imageOrientation: 'flipY'}),
     region: rasteriza(vias.elements, MITAD_REGION),
-    centro: rasteriza([...centro.elements, ...vias.elements], MITAD_CENTRO),
+    centro: obra(rasteriza([...centro.elements, ...vias.elements], MITAD_CENTRO)),
   };
 };
 
-export type Mapas = Awaited<ReturnType<typeof cargarMapas>>;
+export type Mapas = Awaited<ReturnType<typeof leerMapas>>;
+
+let cargando: Promise<Mapas> | null = null;
+export const cargarMapas = () => (cargando ??= leerMapas());

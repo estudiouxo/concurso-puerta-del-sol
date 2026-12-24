@@ -25,3 +25,10 @@ Campanas por suma de parciales, viento y gentío con ruido filtrado, y fuegos si
 ## Render
 
 Chrome instalado, secuencia PNG y codificación con el `ffmpeg` del sistema. El Chrome y el `ffmpeg` que trae Remotion no funcionan bien en macOS 13.
+
+## Paso del mapa a la calle
+
+- Un solo barrio: `barrio.glsl.ts` lo usan el viaje y la escena de cerca, con el mismo mapa de OpenStreetMap.
+- La calle y la plaza construidas a mano se pintan en ese mapa (`SOLARES`, `CALZADAS`, `PLANTAS`), así desde el aire están donde luego se ven de cerca.
+- Desde el fotograma 356 la cámara del viaje es la de la calle escrita en coordenadas de mapa; antes se empalma con posición y velocidad iguales.
+- Entre el 362 y el 380 se funden las dos imágenes; el barrio de alrededor se retira al bajar de los tejados.

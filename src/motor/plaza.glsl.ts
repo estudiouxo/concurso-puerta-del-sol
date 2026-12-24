@@ -1,4 +1,5 @@
-import {ALTOS, ARBOL, BANDAS, CALLE, FAROLAS, FRENTE_CENTRAL, GRUPOS, LUCES, MAT} from './escena';
+import {barrio} from './barrio.glsl';
+import {ALTOS, ARBOL, BANDAS, CALLE, FAROLAS, FRENTE_CENTRAL, GRUPOS, LUCES, MAT, SOLARES} from './escena';
 
 const f = (n: number) => (Number.isInteger(n) ? `${n}.0` : n.toFixed(5));
 const v3 = (v: number[]) => `vec3(${v.map(f).join(',')})`;
@@ -37,6 +38,7 @@ uniform float uFuegos, uMinutos, uCierre;
 uniform vec3 uPos2;
 uniform vec3 uPos, uDer, uArr, uFrente;
 uniform float uTan, uSubida, uFoco, uApertura;
+uniform float uVuelo, uDist;
 uniform sampler2D uEsfera;
 out vec4 salida;
 
@@ -69,6 +71,13 @@ float fbm(vec2 p) {
   return s;
 }
 
+// La cámara vuela y alrededor de la calle manda el mapa, no las manzanas de relleno.
+bool mapa = false;
+bool ocupado(vec2 m) {
+  vec2 p = -m;
+  return ${SOLARES.map(([x0, x1, z0, z1]) => `(p.x > ${f(x0)} && p.x < ${f(x1)} && p.y > ${f(z0)} && p.y < ${f(z1)})`).join('\n    || ')};
+}
+${barrio()}
 struct Hit { float t; vec3 n; int mat; float id; };
 
 bool tocaCaja(vec3 ro, vec3 ird, vec3 lo, vec3 hi, float tMax) {
@@ -453,12 +462,12 @@ Hit traza(vec3 ro, vec3 rd, float tMax, float instante, bool conGente) {
   grupo0(ro, rd, ird, h);
   grupo1(ro, rd, ird, h);
   grupo2(ro, rd, ird, h);
-${GRUPOS.slice(3).map((_, i) => `  grupo${i + 3}(ro, rd, ird, h);`).join('\n')}
+${GRUPOS.slice(3).map((_, i) => `  ${i + 4 < GRUPOS.length ? 'if (!mapa) ' : ''}grupo${i + 3}(ro, rd, ird, h);`).join('\n')}
   iPlanos(ro, rd, h);
   if (tocaCaja(ro, ird, vec3(-2.1, 6.2, 1.3), vec3(2.1, 8.9, 2.7), h.t)) iBanderas(ro, rd, h);
   iBalcones(ro, rd, h);
   iCalle(ro, rd, h);
-  iManzanas(ro, rd, ird, h);
+  if (!mapa) iManzanas(ro, rd, ird, h);
   if (tocaCaja(ro, ird, vec3(CX - CM, 4.5, CZ0), vec3(CX + CM, 5.3, CZ1), h.t)) {
     for (int l = 0; l < ${CALLE.lotes}; l++) {
       vec3 c = vec3(CX + (l % 2 == 1 ? CM - 0.55 : 0.55 - CM), 4.9, CZ0 + (float(l) + 0.5) * CLOTE);
@@ -1023,11 +1032,20 @@ void main() {
   vec3 rd = normalize(pos + dir * uFoco - ro);
   float instante = azar() - 0.5;
 
+  mapa = uVuelo >= 1.0 || (uVuelo > 0.0 && azar() < uVuelo);
   Hit h = traza(ro, rd, 400.0, instante, true);
   vec3 col;
-  if (h.mat == 0) {
+  float tAire = -1.0;
+  if (mapa && rd.y < -0.0005) {
+    float t;
+    vec3 aire = vistaMapa(vec3(-ro.x, ro.y, -ro.z), vec3(-rd.x, rd.y, -rd.z), 2.0 * uTan / uRes.y, uDist, t);
+    vec3 toca = ro + rd * t;
+    // Gana el mapa si su edificio queda por delante, o si donde toca el suelo ya no hay obra propia.
+    if (t < h.t - 0.05 || ((h.mat == 12 || h.mat == 0) && !ocupado(-toca.xz))) { tAire = t; col = aire; }
+  }
+  if (tAire < 0.0 && h.mat == 0) {
     col = cielo(rd) + fuegos(ro, rd);
-  } else {
+  } else if (tAire < 0.0) {
     Superficie s = material(h, ro, rd);
     col = sombrea(s, rd, instante);
     if (s.metal < 0.5 && h.mat != 9 && h.mat != 13 && h.mat != 15 && azar() < 0.5) {
@@ -1054,9 +1072,13 @@ void main() {
       }
     }
   }
-  float tMax = h.mat == 0 ? 120.0 : h.t;
-  col += arbol(ro, rd, tMax) + adornos(ro, rd, tMax) + bruma(ro, rd, tMax);
-  col = mix(col, vec3(0.02, 0.022, 0.035), 1.0 - exp(-max(tMax - 40.0, 0.0) * 0.0018));
+  float tMax = tAire >= 0.0 ? tAire : h.mat == 0 ? 120.0 : h.t;
+  col += arbol(ro, rd, tMax) + adornos(ro, rd, tMax);
+  // El mapa ya trae su propia bruma.
+  if (tAire < 0.0) {
+    col += bruma(ro, rd, tMax);
+    col = mix(col, vec3(0.02, 0.022, 0.035), 1.0 - exp(-max(tMax - 40.0, 0.0) * 0.0018));
+  }
   salida = vec4(min(col, vec3(9.0)), 1.0);
 }
 `;

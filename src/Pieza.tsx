@@ -1,7 +1,7 @@
-import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Confeti} from './escenas/Confeti';
 import {Uvas} from './escenas/Rotulos';
-import {campanadasSonadas, CORTE, frameDeCampanada} from './guion';
+import {campanadasSonadas, CORTE, FIN_FUNDIDO, frameDeCampanada} from './guion';
 import {Aerea} from './motor/Aerea';
 import {ambiente} from './motor/camara';
 import {Plaza} from './motor/Plaza';
@@ -13,7 +13,7 @@ const ESCALAS: [number, string][] = [
 ];
 
 const escalaEn = (frame: number) => {
-  if (frame < CORTE) return ESCALAS.find(([minimo]) => camaraAerea(frame)[0] >= minimo)![1];
+  if (frame < CORTE) return ESCALAS.find(([minimo]) => camaraAerea(frame).distancia >= minimo)![1];
   if (frame < 500) return '100 m';
   return frame < frameDeCampanada(12) - 22 ? '10 m' : '1 m';
 };
@@ -23,23 +23,21 @@ export const Pieza = ({escala = 1, muestras = 48}: {escala?: number; muestras?: 
   const {fps} = useVideoConfig();
   const medianoche = frameDeCampanada(12);
   const {confeti} = ambiente(frame);
-  // Un golpe de luz tapa el paso del mapa a la plaza, a toda velocidad en ambos lados.
-  const corte = interpolate(frame, [CORTE - 4, CORTE, CORTE + 7], [0, 0.42, 0], {
+  const calle = interpolate(frame, [CORTE - 1, FIN_FUNDIDO], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.quad),
   });
   const titulo = spring({frame: frame - medianoche - 14, fps, config: {damping: 200}, durationInFrames: 24});
 
   return (
     <AbsoluteFill style={{backgroundColor: color.noche}}>
-      {frame < CORTE ? (
-        <Aerea escala={escala} muestras={Math.max(4, Math.round(muestras / 2))} />
-      ) : (
-        <Plaza escala={escala} muestras={muestras} />
-      )}
-      <AbsoluteFill
-        style={{opacity: corte, mixBlendMode: 'screen', background: `radial-gradient(circle at 50% 45%, #fff6e0, ${color.ambar} 38%, transparent 76%)`}}
-      />
+      {frame < FIN_FUNDIDO ? <Aerea escala={escala} muestras={Math.max(4, Math.round(muestras / 2))} /> : null}
+      {frame >= CORTE ? (
+        <AbsoluteFill style={{opacity: calle}}>
+          <Plaza escala={escala} muestras={muestras} />
+        </AbsoluteFill>
+      ) : null}
       {frame >= medianoche ? <Confeti tiempo={(frame - medianoche) / fps} fuerza={confeti} /> : null}
       <AbsoluteFill
         style={{background: `linear-gradient(180deg, transparent 58%, ${color.noche}a6 76%, ${color.noche}59 100%)`}}

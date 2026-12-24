@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {AbsoluteFill, cancelRender, continueRender, delayRender, useCurrentFrame, useVideoConfig} from 'remotion';
 import {aerea} from './aerea.glsl';
-import {crearRevelador, programa} from './gl';
+import {crearRevelador, programa, subirMapa} from './gl';
 import {cargarMapas, type Mapas} from './mapas';
 import {camaraAerea} from './viaje';
 
@@ -18,15 +18,7 @@ const preparar = (gl: WebGL2RenderingContext, mapas: Mapas) => {
     ['uRegion', mapas.region, true],
     ['uCentro', mapas.centro, true],
   ].forEach(([nombre, imagen], i) => {
-    const t = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE4 + i);
-    gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imagen as TexImageSource);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, i === 0 ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    subirMapa(gl, 4 + i, imagen as TexImageSource, i === 0);
     gl.uniform1i(u(nombre as string), 4 + i);
   });
 
@@ -36,8 +28,11 @@ const preparar = (gl: WebGL2RenderingContext, mapas: Mapas) => {
     gl.uniform1f(u('uFrame'), frame);
     gl.uniform1f(u('uTiempo'), segundos);
     gl.uniform1f(u('uTan'), 0.56);
-    gl.uniform4f(u('uCam0'), ...camaraAerea(frame - OBTURADOR / 2));
-    gl.uniform4f(u('uCam1'), ...camaraAerea(frame + OBTURADOR / 2));
+    [frame - OBTURADOR / 2, frame + OBTURADOR / 2].forEach((instante, i) => {
+      const {pos, giro, subida} = camaraAerea(instante);
+      gl.uniform4f(u(`uCam${i}`), ...pos, subida);
+      gl.uniform2f(u(`uGiro${i}`), ...giro);
+    });
     revela(escena, frame, muestras);
     if (gl.isContextLost()) throw new Error('La gráfica se ha reiniciado a mitad del dibujo');
   };

@@ -14,6 +14,18 @@ export const programa = (gl: WebGL2RenderingContext, fragmento: string) => {
   return p;
 };
 
+export const subirMapa = (gl: WebGL2RenderingContext, unidad: number, imagen: TexImageSource, envuelveX = false) => {
+  const t = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + unidad);
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imagen);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, envuelveX ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+};
+
 const lamina = (gl: WebGL2RenderingContext, ancho: number, alto: number) => {
   const textura = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, textura);
