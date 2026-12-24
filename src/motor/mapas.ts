@@ -1,5 +1,5 @@
 import {staticFile} from 'remotion';
-import {CALZADAS, PLANTAS, SOLARES} from './escena';
+import {CALZADAS, FINCAS_GRAN_VIA, GRAN_VIA, PLANTAS, SOLARES} from './escena';
 
 type Via = {tags?: Record<string, string>; geometry?: {lat: number; lon: number}[]};
 
@@ -75,10 +75,13 @@ const obra = (centro: HTMLCanvasElement) => {
     ctx.fillRect((MITAD_CENTRO - x1) * escala, (MITAD_CENTRO - z1) * escala, (x1 - x0) * escala, (z1 - z0) * escala);
   };
   ctx.globalCompositeOperation = 'source-over';
+  const {z, mitad, desde, hasta} = GRAN_VIA;
   SOLARES.forEach((s) => pinta(s, '#000'));
+  pinta([desde, hasta, z - mitad - 20, z + mitad + 22], '#000');
+  pinta([desde, hasta, z - mitad, z + mitad], 'rgb(100,0,0)');
   // Por debajo de 115 de rojo el mapa no pone coches: es una calle peatonal.
   CALZADAS.forEach((c) => pinta(c, 'rgb(100,0,0)'));
-  PLANTAS.forEach((p) => pinta(p, `rgb(0,${Math.round((p[4] / ALTURA_MAXIMA) * 255)},0)`));
+  [...PLANTAS, ...FINCAS_GRAN_VIA].forEach((p) => pinta(p, `rgb(0,${Math.round((p[4] / ALTURA_MAXIMA) * 255)},0)`));
   return centro;
 };
 

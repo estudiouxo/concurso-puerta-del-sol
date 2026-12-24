@@ -301,19 +301,22 @@ vec3 adornos(vec3 ro, vec3 rd, float tMax) {
     float t = (z - ro.z) / rd.z;
     if (t < 0.0 || t > tMax) continue;
     vec3 p = ro + rd * t;
-    for (int j = 0; j < 2; j++) {
-      vec2 c = vec2(CX + (j == 0 ? -1.0 : 1.0) * (k % 2 == 0 ? 4.2 : 3.6), 12.4 + (j == 0 ? 0.9 : -0.5));
-      float radio = j == 0 ? 1.5 : 1.05;
-      vec2 d = p.xy - c;
-      float r = length(d);
-      if (abs(d.y) < 0.02 && abs(p.x - CX) < CM) suma += vec3(0.02);
-      if (r > radio) continue;
-      float anillo = r * 3.0, arco = atan(d.y, d.x) * r * 7.0;
-      float punto = smoothstep(0.3, 0.08, length(vec2(fract(anillo) - 0.5, (fract(arco) - 0.5) * 0.5)));
-      float tono = hash(vec2(floor(anillo), float(k * 2 + j)));
-      vec3 col = tono < 0.3 ? vec3(0.2, 0.36, 0.85) : tono < 0.65 ? vec3(1.0, 0.86, 0.62) : vec3(1.0, 0.62, 0.18);
-      suma += col * punto * 1.15 * mix(0.2, 1.0, smoothstep(6.0, 34.0, t)) * (0.8 + 0.2 * sin(uTiempo * 4.0 + floor(arco) + floor(anillo)));
-    }
+    float u = (p.x - CX) / CM;
+    if (abs(u) > 1.0) continue;
+    // Cuelgan altas: a pie de calle no deben cruzar el reloj.
+    float cable = 15.4 - 1.1 * (1.0 - u * u);
+    if (abs(p.y - cable) < 0.015) suma += vec3(0.015);
+    float paso = 0.4;
+    float n = floor(p.x / paso);
+    float bx = (n + 0.5) * paso;
+    float ub = (bx - CX) / CM;
+    float by = 15.4 - 1.1 * (1.0 - ub * ub);
+    // Cada pocas bombillas cae un hilo corto, más largo hacia el centro.
+    float largo = mod(n, 3.0) == 0.0 ? 0.35 + 0.9 * (1.0 - ub * ub) * hash(vec2(n, float(k))) : 0.0;
+    float cae = clamp(floor((by - p.y) / 0.3 + 0.5) * 0.3, 0.0, largo);
+    float punto = smoothstep(0.11, 0.03, length(p.xy - vec2(bx, by - cae)));
+    vec3 col = hash(vec2(n, float(k) + 7.0)) < 0.6 ? vec3(1.0, 0.8, 0.5) : vec3(1.0, 0.6, 0.17);
+    suma += col * punto * 1.5 * mix(0.2, 1.0, smoothstep(6.0, 34.0, t)) * (0.8 + 0.2 * sin(uTiempo * 4.0 + n * 1.7 + float(k)));
   }
   return suma;
 }
@@ -333,6 +336,9 @@ void iEsfera(vec3 ro, vec3 rd, inout Hit h) {
   if (length(p) > 2.48) return;
   h.t = t; h.n = vec3(0, 0, 1); h.mat = 9;
 }
+
+// Metros por segundo de quien se está dibujando: en Montera se camina hacia Sol.
+float marcha = 0.0;
 
 void persona(vec3 ro, vec3 rd, vec2 c, vec2 celda, inout Hit h) {
   vec2 o = ro.xz - c, d = rd.xz;
@@ -355,8 +361,9 @@ void persona(vec3 ro, vec3 rd, vec2 c, vec2 celda, inout Hit h) {
   float antes = h.t;
 
   float zancada = 0.05 + 0.08 * hash(celda + 43.0);
-  capsula(ro, rd, b + L * zancada * T + Y * 0.07, b + L * 0.08 * T + Y * 0.86, 0.07 * T * ancho, 17, h);
-  capsula(ro, rd, b - L * zancada * T + F * 0.09 + Y * 0.07, b - L * 0.08 * T + Y * 0.86, 0.07 * T * ancho, 17, h);
+  vec3 tranco = F * marcha * 0.27 * sin(uTiempo * 6.5 + fase);
+  capsula(ro, rd, b + L * zancada * T + tranco + Y * 0.07, b + L * 0.08 * T + Y * 0.86, 0.07 * T * ancho, 17, h);
+  capsula(ro, rd, b - L * zancada * T + F * 0.09 * (1.0 - marcha) - tranco + Y * 0.07, b - L * 0.08 * T + Y * 0.86, 0.07 * T * ancho, 17, h);
   if (hash(celda + 44.0) < 0.35) capsula(ro, rd, b + Y * 0.62, pecho, 0.165 * T * ancho, 10, h);
   else capsula(ro, rd, b + Y * 0.93, pecho + F * 0.02, 0.165 * T * ancho, 10, h);
   vec3 hd = L * 0.15 * T * ancho;
@@ -420,8 +427,12 @@ void persona(vec3 ro, vec3 rd, vec2 c, vec2 celda, inout Hit h) {
 }
 
 #define CELDA 0.92
-void iGente(vec3 ro, vec3 rd, inout Hit h, float instante) {
-  vec3 lo = vec3(-24.0, 0.0, 1.8), hi = vec3(19.0, 2.35, CZ1);
+void iGente(vec3 origen, vec3 rd, inout Hit h, float instante, bool enCalle) {
+  // Quien camina está quieto en unas coordenadas que avanzan: basta con desplazar el origen del rayo.
+  float andado = enCalle ? 1.15 * (uTiempo + instante / 60.0) : 0.0;
+  marcha = enCalle ? 1.0 : 0.0;
+  vec3 ro = origen + vec3(0.0, 0.0, andado);
+  vec3 lo = vec3(-24.0, 0.0, enCalle ? CZ0 - 3.0 + andado : 1.8), hi = vec3(19.0, 2.35, enCalle ? CZ1 + andado : CZ0 - 3.0);
   vec3 ird = 1.0 / rd;
   vec3 a = (lo - ro) * ird, b = (hi - ro) * ird;
   vec3 n = min(a, b), m = max(a, b);
@@ -435,7 +446,6 @@ void iGente(vec3 ro, vec3 rd, inout Hit h, float instante) {
   for (int i = 0; i < 190; i++) {
     vec2 centro = (celda + 0.5 + (vec2(hash(celda), hash(celda + 11.3)) - 0.5) * 0.7) * CELDA;
     float densidad = (0.2 + 0.9 * ruido(centro * 0.23 + 5.0)) * (0.75 + 0.35 * smoothstep(22.0, 7.0, centro.y)) * step(3.1, centro.y);
-    bool enCalle = centro.y > CZ0 - 3.0;
     if (enCalle) densidad = abs(centro.x - CX) < CM - 0.8 ? 0.3 + 0.55 * ruido(centro * 0.17) : 0.0;
     else if (centro.y > 34.0) densidad *= 0.7;
     if (hash(celda + 3.7) < densidad && distance(centro, vec2(-17.0, 37.0)) > 6.5 && distance(centro, vec2(-12.5, 29.0)) > 3.0
@@ -490,7 +500,10 @@ ${FAROLAS.map(
     iElipsoide(ro, rd, vec3(${f(x)},4.95,${f(z)}), vec3(0.17,0.23,0.17), 13, h);
   }`,
 ).join('\n')}
-  if (conGente) iGente(ro, rd, h, instante);
+  if (conGente) {
+    iGente(ro, rd, h, instante, false);
+    iGente(ro, rd, h, instante, true);
+  }
   return h;
 }
 
@@ -952,6 +965,8 @@ Superficie material(Hit h, vec3 ro, vec3 rd) {
     s.color *= mix(0.64, 1.0, smoothstep(14.4, 16.2, p.y));
     s.n = relieve(q, s.n, h.mat == ${MAT.muro} ? 0.004 : 0.007, h.mat == ${MAT.muro} ? 9.0 : 6.0);
   }
+  // Vista desde lo alto, a la calle le falta el resplandor que sí tiene el mapa: sin esto se apaga al bajar.
+  if (p.z > CZ0 && abs(p.x - CX) < CM + 0.5) s.emision += s.color * vec3(1.0, 0.55, 0.2) * 1.3 * uVuelo * exp(-p.y / 14.0);
   return s;
 }
 

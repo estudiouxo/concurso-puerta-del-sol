@@ -56,7 +56,7 @@ const preparar = (gl: WebGL2RenderingContext, mapas: Mapas) => {
     gl.uniform1f(u('uSubida'), vista.subida);
     gl.uniform1f(u('uFoco'), lejos);
     // Mientras vuela por encima de los tejados, alrededor de la calle se ve el mismo mapa que en el viaje.
-    const vuelo = Math.min(1, Math.max(0, (py - 15) / 17));
+    const vuelo = Math.min(1, Math.max(0, (py - 9) / 9));
     gl.uniform1f(u('uVuelo'), vuelo * vuelo * (3 - 2 * vuelo));
     gl.uniform1f(u('uDist'), vuelo > 0 ? py / Math.sin(Math.max(0.05, -vista.picado)) : 0);
     gl.uniform1f(u('uApertura'), vista.apertura);

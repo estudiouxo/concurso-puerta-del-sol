@@ -16,8 +16,7 @@ export type Vista = {
 
 // frame, x, y, z, apertura del objetivo, subida del encuadre, picado en radianes, diafragma
 const CLAVES = [
-  [CORTE, CALLE.x, 122, 340, 0.56, 0, -0.64, 0.01],
-  [403, CALLE.x, 14, 200, 0.56, 0.05, -0.06, 0.03],
+  [CORTE, CALLE.x, 29, 300, 0.56, 0.02, -0.33, 0.02],
   [452, CALLE.x, 5.8, 118, 0.56, 0.1, 0, 0.03],
   [500, 3.2, 6.2, 56, 0.55, 0.13, 0, 0.05],
   [536, -6, 7.8, 35, 0.51, 0.2, 0, 0.08],
@@ -31,7 +30,7 @@ const CLAVES = [
 
 // Entra a la calle a toda velocidad, como venía del cielo, y desde ahí no vuelve a frenar en seco.
 const [x, y, z, tanMedio, subida, picado, apertura] = [1, 2, 3, 4, 5, 6, 7].map((i) =>
-  curva(CLAVES.map((c) => c[0]), CLAVES.map((c) => c[i]), 1.7),
+  curva(CLAVES.map((c) => c[0]), CLAVES.map((c) => c[i]), 1.25),
 );
 
 export const camaraPlaza = (frame: number): Vista => ({

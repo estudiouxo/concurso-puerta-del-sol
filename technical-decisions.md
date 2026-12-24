@@ -30,5 +30,6 @@ Chrome instalado, secuencia PNG y codificación con el `ffmpeg` del sistema. El 
 
 - Un solo barrio: `barrio.glsl.ts` lo usan el viaje y la escena de cerca, con el mismo mapa de OpenStreetMap.
 - La calle y la plaza construidas a mano se pintan en ese mapa (`SOLARES`, `CALZADAS`, `PLANTAS`), así desde el aire están donde luego se ven de cerca.
-- Desde el fotograma 356 la cámara del viaje es la de la calle escrita en coordenadas de mapa; antes se empalma con posición y velocidad iguales.
-- Entre el 362 y el 380 se funden las dos imágenes; el barrio de alrededor se retira al bajar de los tejados.
+- La Gran Vía está idealizada como una recta que cruza Montera; sus vehículos y peatones son fórmulas del tiempo, sin objetos guardados.
+- La cámara gira alrededor de Sol hasta el fotograma 290, baja a la Gran Vía, la recorre hacia el oeste y dobla a Montera (`viaje.ts`).
+- Desde el 380 la cámara del viaje es la de la calle escrita en coordenadas de mapa. Entre el 386 y el 404 se funden las dos imágenes.

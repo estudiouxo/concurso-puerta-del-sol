@@ -12,9 +12,9 @@ const inclinacion = curva([0, 215, 258, 298, 332, CORTE], [0, 0, 10, 30, 48, 58]
 const rumbo = curva([0, 105, 215, 268, 320, CORTE], [-26, -21, -10, -55, -130, -180]);
 const subida = curva([0, 270, 320, CORTE], [0, 0, 0.06, 0.04]);
 
-// Hasta DESCENSO la cámara gira alrededor de la Puerta del Sol; desde ENGANCHE es la de la calle.
-// Entre los dos se empalma posición y velocidad, y así el fundido no tiene costura ni frenazo.
-const DESCENSO = 320;
+// Hasta DESCENSO la cámara gira alrededor de la Puerta del Sol; después baja a la Gran Vía, la recorre
+// hacia el oeste y dobla a Montera. Desde ENGANCHE es la cámara de la calle.
+const DESCENSO = 290;
 const ENGANCHE = CORTE - 6;
 
 // En coordenadas de mapa (sur en +z): x, logaritmo de la altura, z, inclinación, rumbo y subida del encuadre.
@@ -33,17 +33,40 @@ const enCalle = (frame: number): Pose => {
   return [-x, Math.log(y), -z, Math.PI / 2 + picado, -Math.PI, subida];
 };
 
+const punto = (x: number, y: number, z: number, inclinacion: number, giro: number, encuadre: number): Pose =>
+  [x, Math.log(y), z, rad(inclinacion), rad(giro), encuadre];
+
+const PASOS: [number, Pose][] = [
+  [312, punto(620, 520, -392, 54, -84, 0.05)],
+  [330, punto(235, 80, -362, 72, -90, 0.03)],
+  [342, punto(130, 27, -362, 82, -90, 0.02)],
+  [354, punto(78, 20, -362, 85, -90, 0.02)],
+  // En el giro sube por encima de las cornisas y mira hacia abajo: así ve la calle que va a tomar.
+  [364, punto(32, 30, -362, 77, -102, 0.02)],
+  [371, punto(5, 39, -354, 66, -145, 0.02)],
+];
+
+// Hermite por los pasos, con la velocidad de la órbita al entrar y la de la calle al salir.
+const nodos: [number, Pose][] = [[DESCENSO, enOrbita(DESCENSO)], ...PASOS, [ENGANCHE, enCalle(ENGANCHE)]];
+const pendientes = nodos.map(([f, v], i): number[] => {
+  if (i === 0) return v.map((n, k) => n - enOrbita(f - 1)[k]);
+  if (i === nodos.length - 1) return v.map((n, k) => enCalle(f + 1)[k] - n);
+  const [[fa, a], [fb, b]] = [nodos[i - 1], nodos[i + 1]];
+  return v.map((_, k) => (b[k] - a[k]) / (fb - fa));
+});
+
 const empalme = (frame: number): Pose => {
-  const largo = ENGANCHE - DESCENSO;
-  const t = (frame - DESCENSO) / largo;
+  let i = 0;
+  while (frame > nodos[i + 1][0]) i++;
+  const [[fa, a], [fb, b]] = [nodos[i], nodos[i + 1]];
+  const largo = fb - fa;
+  const t = (frame - fa) / largo;
   const t2 = t * t;
   const t3 = t2 * t;
-  const [a, a0] = [enOrbita(DESCENSO), enOrbita(DESCENSO - 1)];
-  const [b, b1] = [enCalle(ENGANCHE), enCalle(ENGANCHE + 1)];
   return a.map(
-    (v, i) =>
-      (2 * t3 - 3 * t2 + 1) * v + (t3 - 2 * t2 + t) * largo * (v - a0[i]) +
-      (-2 * t3 + 3 * t2) * b[i] + (t3 - t2) * largo * (b1[i] - b[i]),
+    (v, k) =>
+      (2 * t3 - 3 * t2 + 1) * v + (t3 - 2 * t2 + t) * largo * pendientes[i][k] +
+      (-2 * t3 + 3 * t2) * b[k] + (t3 - t2) * largo * pendientes[i + 1][k],
   ) as Pose;
 };
 

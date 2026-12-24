@@ -157,6 +157,22 @@ export const PLANTAS: [...Planta, alto: number][] = [
   }),
 ];
 
+// La Gran Vía cruza por lo alto de Montera. Solo existe en el mapa: se ve desde el aire.
+export const GRAN_VIA = {z: 362, mitad: 15, desde: -420, hasta: 420};
+
+export const FINCAS_GRAN_VIA: [...Planta, alto: number][] = Array.from({length: 38}, (_, i) => i).flatMap((i) => {
+  const x = GRAN_VIA.desde + i * 22;
+  const norte = GRAN_VIA.z + GRAN_VIA.mitad;
+  const sur = GRAN_VIA.z - GRAN_VIA.mitad;
+  const fincas: [...Planta, alto: number][] = [[x, x + 21.2, norte, norte + 22, 26 + ((i * 7) % 5) * 3.5]];
+  // El hueco de la acera sur es la boca de Montera. Junto a ella las fincas son bajas para que
+  // al doblar la cámara vea la calle y el reloj por encima, no una pared.
+  const alto = Math.abs(x + 11 - CALLE.x) < 75 ? 11 + (i % 3) * 1.5 : 24 + ((i * 11) % 6) * 3;
+  if (x + 21.2 < izquierda - 1 || x > derecha + 1) fincas.push([x, x + 21.2, sur - 20, sur, alto]);
+  else fincas.push([x, izquierda - 1, sur - 20, sur, alto], [derecha + 1, x + 21.2, sur - 20, sur, alto]);
+  return fincas.filter(([a, b]) => b - a > 2);
+});
+
 // Bandas de manzanas [desde x, hasta x] que rodean la calle vista desde arriba.
 export const BANDAS: [number, number][] = [
   [-230, -196], [-184, -150], [-138, -110], [-98, -72], [-60, -32], [38, 64], [76, 102], [114, 148], [160, 205],
