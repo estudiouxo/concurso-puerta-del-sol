@@ -22,3 +22,4 @@
 - Vuelo a pie de calle construido por código: fachadas con balcones de forja, comercios, farolillos, luces de Navidad y multitud. La primera versión con edificios sueltos tumbaba la gráfica; se sustituye por fórmulas para la calle y las manzanas.
 - Auditoría del vuelo por la calle: los círculos rosas y blancos y los escaparates tiraban de la mirada y tapaban el reloj. Fuera el rosa, menos brillo y centro despejado.
 - Medido el dibujo final: unos 120 s por fotograma de calle y plaza a 32 muestras (a 64, el doble, casi sin diferencia visible). Total estimado: 14 h.
+- Dibujo final completo (750 fotogramas, 1080×1920, 32 muestras) en 11 h 14 min, sin tramos repetidos. Comprobado: 25 s, sin fotogramas negros ni vacíos, −14 LUFS, y un solo salto brusco, el fogonazo de medianoche. Revisada la hoja de un fotograma por segundo: los adornos de Navidad de la calle se leen como dianas y el paso del mapa a la calle se nota.
