@@ -32,3 +32,4 @@
 - Se redibujan los fotogramas 270–539 con la Gran Vía y el paso continuo; el resto se reutiliza del dibujo anterior. Las uniones entre tramos viejos y nuevos no dan saltos.
 - Al revisar el vídeo fotograma a fotograma aparece un corte que venía de la primera versión: a 30 km de altura las luces que rodean Madrid desaparecían de golpe (segundo 8,3), al pasar del globo al mapa plano. Ahora se apagan poco a poco desde los 120 km y la bruma del mapa plano entra solo al acercarse. Se redibujan los fotogramas 210–299.
 - Comprobado: 25 s, 1080×1920, sin fotogramas negros ni vacíos, −14 LUFS; el único cambio brusco que queda es el fogonazo de medianoche, que es intencionado.
+- El autor no oye los fuegos: quedaban entre 11 y 28 dB por debajo de la campana y el gentío. Se suben estampido y chisporroteo y se añade un golpe medio que sí reproduce un móvil. La imagen no cambia.

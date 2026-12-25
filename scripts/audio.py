@@ -153,14 +153,16 @@ for n in range(16):
     if t > fin - 0.4:
         break
     paneo = azar.uniform(-0.8, 0.8)
-    suma(ruido(0.7, lambda u: math.exp(-u * 7), lambda u: 110 - 60 * min(u, 0.6), 0.35), t + 0.06, 0.16, paneo)
+    suma(ruido(0.7, lambda u: math.exp(-u * 7), lambda u: 110 - 60 * min(u, 0.6), 0.35), t + 0.06, 0.45, paneo)
+    # El altavoz de un móvil no reproduce el grave del estampido: sin este golpe medio no se oye.
+    suma(ruido(0.3, lambda u: math.exp(-u * 18) * min(1.0, u / 0.004), lambda u: 1100 - 1800 * u, 0.6), t + 0.06, 0.22, paneo)
     chasquidos = array('d', bytes(8 * int(0.9 * FM)))
     for _ in range(170):
         k = int(azar.random() ** 1.6 * (len(chasquidos) - 60))
         a = azar.uniform(0.2, 1) * (1 - k / len(chasquidos))
         for j in range(40):
             chasquidos[k + j] += a * azar.uniform(-1, 1) * (1 - j / 40) ** 2
-    suma(chasquidos, t + 0.28, 0.05, paneo)
+    suma(chasquidos, t + 0.28, 0.2, paneo)
 
 # Sala: ecos cortos y largos que dan aire de plaza.
 for canal, retardos in ((izq, (1687, 2251, 3119)), (der, (1801, 2423, 2969))):
