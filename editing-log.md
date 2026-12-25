@@ -26,3 +26,9 @@
 - El autor ve un salto entre el mapa y la calle, que en la referencia no existe. La calle pasa a construirse dentro del mapa real de Madrid: los dos sombreadores comparten el barrio, la cámara se empalma con la misma posición y velocidad, y el destello se cambia por un fundido de 18 fotogramas. Vista previa del tramo sin saltos detectados.
 - El autor pide ver las calles de Madrid con vehículos, autobuses y gente, como en la referencia. Se añade al mapa una Gran Vía con coches, taxis, autobuses, estelas de faros, carteles y aceras con gente; la cámara la recorre y dobla a Montera, que es peatonal y donde la gente camina hacia Sol. Los adornos de círculos, que se leían como dianas, pasan a guirnaldas. No se usan imágenes de Street View: sus condiciones no permiten copiarlas.
 - A tamaño completo la escena de cerca tumbaba la gráfica por pila: se recorta el programa (sin tráfico, que no llega a verse, y con una sola llamada a la multitud). El autor ve un momento sin volumen en los edificios: luz distinta por cara, cornisas y pretiles claros, giro más lento con el obturador más cerrado.
+
+## 25 de diciembre de 2026
+
+- Se redibujan los fotogramas 270–539 con la Gran Vía y el paso continuo; el resto se reutiliza del dibujo anterior. Las uniones entre tramos viejos y nuevos no dan saltos.
+- Al revisar el vídeo fotograma a fotograma aparece un corte que venía de la primera versión: a 30 km de altura las luces que rodean Madrid desaparecían de golpe (segundo 8,3), al pasar del globo al mapa plano. Ahora se apagan poco a poco desde los 120 km y la bruma del mapa plano entra solo al acercarse. Se redibujan los fotogramas 210–299.
+- Comprobado: 25 s, 1080×1920, sin fotogramas negros ni vacíos, −14 LUFS; el único cambio brusco que queda es el fogonazo de medianoche, que es intencionado.

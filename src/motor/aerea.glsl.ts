@@ -109,7 +109,12 @@ void main() {
       float huella = t * angulo / max(dot(-rd, n), 0.15);
       col = mundo(n, huella);
       float cerca = smoothstep(600000.0, 110000.0, d);
-      if (cerca > 0.0 && length(p.xz) < 70000.0) col = mix(col, ciudadMapa(p.xz, huella) + col * 0.1, cerca * smoothstep(65000.0, 18000.0, length(p.xz)));
+      if (cerca > 0.0 && length(p.xz) < 70000.0) {
+        vec3 ciudad = ciudadMapa(p.xz, huella);
+        col = mix(col, ciudad + col * 0.1, cerca * smoothstep(65000.0, 18000.0, length(p.xz)));
+        // A 30 km se pasa al mapa plano: aquí ya tiene que verse igual que él, o la foto del satélite desaparece de golpe.
+        col = mix(col, ciudad, smoothstep(120000.0, 30000.0, cam.y));
+      }
       float canto = pow(1.0 - max(dot(-rd, n), 0.0), 3.0);
       col += vec3(0.08, 0.2, 0.55) * canto * 0.9 * smoothstep(500000.0, 4000000.0, cam.y);
     } else {
@@ -131,7 +136,7 @@ void main() {
         vec3 detalle = mix(calleMapa(p.xz, huella), vec3(0.008, 0.007, 0.012) + SODIO * textureLod(uCentro, p.xz / (2.0 * MITC) + 0.5, 4.0).r * 0.05, smoothstep(2.0, 8.0, h));
         col = mix(col, detalle, cercano);
       }
-      float bruma = 1.0 - exp(-max(t - d * 0.8, 0.0) / 6000.0);
+      float bruma = (1.0 - exp(-max(t - d * 0.8, 0.0) / 6000.0)) * smoothstep(30000.0, 9000.0, d);
       col = mix(col, vec3(0.012, 0.016, 0.036), bruma);
     }
   } else {

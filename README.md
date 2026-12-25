@@ -34,6 +34,7 @@ npm run render
 
 - `src/motor/aerea.glsl.ts`: la Tierra, con el mapa nocturno de la NASA, y Madrid levantada desde OpenStreetMap.
 - `src/motor/plaza.glsl.ts`: la plaza, el reloj, la gente, las banderas y los fuegos.
+- `src/motor/barrio.glsl.ts`: el barrio que comparten las dos vistas, con la Gran Vía, el tráfico y la gente.
 - `src/motor/camara.ts` y `src/motor/viaje.ts`: el recorrido de la cámara, atado a las campanadas.
 - `scripts/audio.py`: toda la banda sonora, sintetizada.
 
